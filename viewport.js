@@ -51,7 +51,7 @@ function makeViewport(host,scene,landscape,signal){
     const width=Math.ceil(w/factor),height=Math.ceil(h/factor)
     const src=new Uint32Array(buffer,previewStep?12:8),small=previewStep?src:new Uint32Array(width*height)
     if(!previewStep)for(let y=0;y<height;y++)for(let x=0;x<width;x++)small[y*width+x]=src[y*factor*w+x*factor]
-    p.texture=upload(new Uint8Array(small.buffer),width,height)
+    p.texture=upload(new Uint8Array(small.buffer,small.byteOffset,small.byteLength),width,height)
     if(factor>1)details.push({p,w,h,load,size:w*h*4*4/3,small,width,height})
   }
   // Keep full-size textures for the parts closest to the viewer's focus.
@@ -79,7 +79,7 @@ function makeViewport(host,scene,landscape,signal){
         if(bytes+d.size<=budget&&interest.get(d.p)<1.8){wanted.add(d);bytes+=d.size}
       }
       for(const d of details)if(d.high&&!wanted.has(d)){
-        upload(new Uint8Array(d.small.buffer),d.width,d.height,d.p.texture);used-=d.size;d.high=false
+        upload(new Uint8Array(d.small.buffer,d.small.byteOffset,d.small.byteLength),d.width,d.height,d.p.texture);used-=d.size;d.high=false
       }
       for(const d of wanted){
         if(d.high||d.size+used>budget)continue
