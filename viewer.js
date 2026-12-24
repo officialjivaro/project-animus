@@ -23,7 +23,7 @@ function mountTower(binary,ironURL) {
 let active='tower'
 const studies={}
 let viewing=false
-const frames={tower:[.65,.22,22],sunny:[.5,.18,5.6],trail:[-.32,.85,23]}
+const frames={tower:[.65,.22,22],sunny:[.5,.18,5.6],trail:[-.32,.85,23],workshop:[-.52,.28,10.7],'workshop-v2':[-.52,.28,10.7],outbuilding:[.55,.25,5]}
 function installStudy(id,parts){
   studies[id]=parts
   if(viewing && active===id) display(id)
@@ -91,7 +91,7 @@ function display(id){
     gl.deleteProgram(program)
     canvas.onpointerdown=canvas.onpointermove=canvas.onwheel=canvas.onkeydown=null
   }
-  const parts=studies[id].map(([raw,url])=>{
+  const parts=studies[id].map(([raw,url,mirror])=>{
     const data=typeof raw==='string'?Uint8Array.from(atob(raw),ch=>ch.charCodeAt(0)):raw
     const buffer=gl.createBuffer()
     buffers.push(buffer)
@@ -100,8 +100,8 @@ function display(id){
     const texture=gl.createTexture()
     textures.push(texture)
     const image=new Image()
-    image.src=url
-    return {image,texture,buffer,count:data.byteLength/32}
+    image.src=mediaURL(url)
+    return {image,texture,buffer,mirror,count:data.byteLength/32}
   })
   const locations=['position','normal','uv'].map(name=>gl.getAttribLocation(program,name))
   locations.forEach(location=>gl.enableVertexAttribArray(location))
@@ -134,6 +134,9 @@ function display(id){
     for(const part of parts){
       gl.bindTexture(gl.TEXTURE_2D,part.texture)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,part.image)
+      if(part.mirror)for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]){
+        gl.texParameteri(gl.TEXTURE_2D,axis,gl.MIRRORED_REPEAT)
+      }
       gl.generateMipmap(gl.TEXTURE_2D)
     }
     loadButton.hidden=true
@@ -191,7 +194,7 @@ function loadStudy(){
   if(studies[active]) return display(active)
   if(typeof embeddedStudies!=='undefined') return embeddedStudies[active]()
   const script=document.createElement('script')
-  script.src=active+'.js'
+  script.src=active+'.js?v=5'
   script.onerror=()=>loadButton.textContent='Retry study'
   document.body.append(script)
 }
