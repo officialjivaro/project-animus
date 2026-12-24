@@ -49,7 +49,7 @@ function matches(entry,filters){
     && (!filters.area || entry.area===filters.area)
     && (!filters.topic || entry.topic===filters.topic)
     && (!filters.state || (filters.state==='Unfinished'
-       ? ['In progress','Planned','Held','Preview','Restored'].includes(progress(entry))
+       ? !['Available to play','Installed','Passed testing'].includes(entry.state)
        : entry.state===filters.state))
     && normalize(filters.q||'').trim().split(/\s+/).every(word=>text.includes(word))
 }

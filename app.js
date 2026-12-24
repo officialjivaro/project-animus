@@ -10,7 +10,7 @@ sidebar.innerHTML = `
   ${navLinks(['overview','inventory','roadmap','archive'])}
   <h2>Showcase</h2>${navLinks(['study','compare','latest-assets','gears'])}
   <h2>Explore</h2>${navLinks(['places'])}
-  <div class="area-links">${navLinks([...areas.keys()])}</div>
+  <details><summary>Jump to area</summary><div class="area-links">${navLinks([...areas.keys()])}</div></details>
   <h2>Systems</h2>${navLinks(['story','combat','items','gear-equipment','character-equipment','enemies','ui','textures','rendering','unreal'])}`
 
 function setMenu(open){
@@ -47,7 +47,7 @@ function overview(){
     ['compare','Texture slider','Compare the Dazil sand'],
     ['roadmap','Roadmap','Follow the next milestones']
   ]
-  page.innerHTML=`<div class="hero">
+  page.innerHTML=`<div class="hero"><a class="landmark" href="#tower" aria-label="Inspect the Dazil tower in 3D"><i class="spire"></i><span>Dazil tower &nbsp; ↗</span></a>
     <small>Xenogears &nbsp; / &nbsp; Fan enhancement project</small>
     <h1>Project<br><em>Animus</em></h1>
     <p>Explore the rebuilt environments, revised battles and expanded story of Xenogears.</p>
@@ -127,7 +127,8 @@ function inventory(key,params){
   function update(){
     const query=new URLSearchParams()
     for(const [name,value] of new FormData(form))if(value)query.set(name,value)
-    const result=list.filter(e=>matches(e,Object.fromEntries(query)))
+    const criteria=Object.fromEntries(query)
+    const result=list.filter(e=>matches(e,criteria))
     $('#count').textContent=result.length+' of '+list.length+' records · Newest first'
     let lastDay=''
     $('#results').innerHTML=result.map(e=>{
@@ -157,7 +158,6 @@ function navigate(){
     params.set('build',builds.find(b=>slug(b)===key.slice(6))||'')
     key='inventory'
   }
-  if(key==='entry-private-restore')key='archive'
   const entry=key.startsWith('entry-')?byId.get(key.slice(6)):null
   const model=models.some(e=>e.media===key)
   if(entry)detail(entry)
@@ -166,6 +166,7 @@ function navigate(){
   else if(key==='roadmap')roadmap()
   else if(key==='inventory'||key==='archive'||areas.has(key)||Object.hasOwn(topics,key))inventory(key,params)
   else{key='overview';overview()}
+  sidebar.querySelector('details').open=areas.has(key)
   const selected=entry?topicKey(entry.topic):model?'study':key
   for(const a of sidebar.querySelectorAll('a')){
     if(a.hash==='#'+selected)a.setAttribute('aria-current','page')
@@ -174,6 +175,6 @@ function navigate(){
   document.title=(entry?.title||labels[selected]||areas.get(selected)||'Overview')+' · Project Animus'
   window.scrollTo(0,0)
 }
-sidebar.onclick=()=>setMenu(false)
+sidebar.onclick=event=>{if(event.target.closest('a'))setMenu(false)}
 window.addEventListener('hashchange',navigate)
 navigate()
