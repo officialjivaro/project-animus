@@ -194,7 +194,7 @@ function loadStudy(){
   if(studies[active]) return display(active)
   if(typeof embeddedStudies!=='undefined') return embeddedStudies[active]()
   const script=document.createElement('script')
-  script.src=active+'.js?v=5'
+  script.src=active+'.js?v=6'
   script.onerror=()=>loadButton.textContent='Retry study'
   document.body.append(script)
 }

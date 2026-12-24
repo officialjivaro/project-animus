@@ -6,23 +6,22 @@
   <meta name="theme-color" content="#0a1017">
   <meta name="description" content="Explore Project Animus, a fan project enhancing Xenogears. Follow area changes, battle systems, models and development milestones.">
   <title>Project Animus</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header>
-    <button id="menu" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
     <a class="brand" href="#overview"><i></i> Project <b>Animus</b></a>
-    <form id="find" role="search"><input id="global" type="search" placeholder="Search the inventory" aria-label="Search the inventory"><button aria-label="Run search">⌕</button></form>
-    <a class="updates" href="#archive">Journal <span>↗</span></a>
+    <nav id="primary" aria-label="Main navigation"></nav>
+    <button id="menu" aria-expanded="false" aria-controls="sidebar">More &nbsp; ☰</button>
+    <nav id="sidebar" aria-label="More sections" hidden></nav>
   </header>
-  <nav id="sidebar" aria-label="Project sections"></nav>
   <main id="main">
     <section id="page"></section>
     <section id="model-panel" hidden>
       <div class="stage">
         <canvas id="model" tabindex="0" aria-label="3D model. Use arrow keys to orbit and plus or minus to zoom."></canvas>
         <button id="load">Load model</button>
-        <div class="tools"><span>Drag to orbit · Scroll to zoom</span><button id="reset">↺ Reset</button></div>
+        <div class="tools"><span>Drag to rotate · Scroll to zoom</span><button id="reset">↺ Reset</button></div>
       </div>
       <div id="study-info"></div>
     </section>
@@ -36,12 +35,16 @@
     </section>
     <footer>Project Animus &nbsp; / &nbsp; Independent Xenogears fan project</footer>
   </main>
-  <script src="journal.js?v=5"></script>
-  <script src="data/overview.js?v=5"></script>
-  <script src="data/gallery.js?v=5"></script>
-  <script src="catalog.js?v=5"></script>
-  <script src="viewer.js?v=5"></script>
-  <script src="inventory.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="journal.js?v=6"></script>
+  <script src="data/overview.js?v=6"></script>
+  <script src="data/gallery.js?v=6"></script>
+  <script src="catalog.js?v=6"></script>
+  <script src="viewer.js?v=6"></script>
+  <script src="inventory.js?v=6"></script>
+  <script src="geometry.js?v=6"></script>
+  <script src="library.js?v=6"></script>
+  <script src="viewport.js?v=6"></script>
+  <script src="exhibit.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

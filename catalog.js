@@ -8,8 +8,8 @@ const topics = {
   textures:'Textures', 'roadmap-notes':'Roadmap'
 }
 const labels = {
-  ...topics, overview:'Overview', inventory:'Inventory', roadmap:'Roadmap', archive:'Journal',
-  gallery:'Materials', backlog:'Open work', study:'3D models', compare:'Texture comparison', places:'Areas', ui:'User interface',
+  ...topics, areas:'Areas', models:'3D gallery', notes:'Project notes', overview:'Home', inventory:'Search everything', roadmap:'Roadmap', archive:'Journal',
+  gallery:'Materials', backlog:'Open work', study:'3D models', collection:'Collection', compare:'Texture comparison', places:'Areas', ui:'User interface',
   rendering:'Lighting & effects', unreal:'Unreal Engine', story:'Story upgrades'
 }
 const areas = new Map(route.map(area=>['area-'+slug(area),area]))
@@ -75,7 +75,7 @@ function asset([kind,key,first,second,usage,count]){
   const scene=scenes.map(s=>{const [name,...n]=s.split(':');return [sceneNames[name],...n].join(' ')})
   const title=(scene[0]||(!Array.isArray(usage)&&usage)||'Unassigned')+' · '+kind.toLowerCase()+' '+key.slice(-8)
   return {id:'asset-'+key,kind,title,topic:'Asset index',places,area:places[0]||'Systems',links,key,
-    state:'Reference',build:'Reference',scene,first,second,count}
+    state:'Reference',build:'Reference',nativeKey:scenes[0],scene,first,second,count}
 }
 function assetStats(e){
   if(e.kind==='Model')return {Parts:e.first,Faces:e.second}
@@ -87,7 +87,7 @@ function loadData(name){
   if(window[name])return Promise.resolve()
   if(!loaded[name])loaded[name]=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src='data/'+name+'.js?v=5'
+    script.src='data/'+name+'.js?v=6'
     script.onload=resolve
     script.onerror=()=>{delete loaded[name];reject(Error(name))}
     document.head.append(script)
@@ -96,8 +96,10 @@ function loadData(name){
 }
 let coreReady=false,assetsReady=false
 async function prepare(key){
+  if(key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
+  if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='notes')return
   if(!key||['overview','study','compare','roadmap','gallery','latest-assets'].includes(key)||models.some(e=>e.media===key))return
-  const assets=key==='inventory'||key==='resources'||key.startsWith('area-')||key.startsWith('entry-asset-')||key.startsWith('build-')
+  const assets=key==='inventory'||key==='resources'||key.startsWith('entry-asset-')||key.startsWith('build-')
   await Promise.all([loadData('records'),...(assets?[loadData('resources')]:[])])
   if(!coreReady){
     register(records)

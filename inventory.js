@@ -15,13 +15,13 @@ const choices={
 function shortcuts(key,list,filters){
   const links=[]
   const jump=(target,text,active=false)=>links.push(`<a href="#${target}" class="${active?'chosen':''}">${esc(text)}</a>`)
-  if(key!=='inventory')jump('inventory','All records')
+  if(key==='backlog')jump('roadmap','Roadmap')
   for(const option of choices[key]||[]){
     if(Array.isArray(option))jump(...option)
     else if(list.some(e=>e.kind===option))jump(key+'?kind='+encodeURIComponent(option),option,filters.kind===option)
   }
   if(key==='gears')jump('gear-equipment?kind=Starting+loadout','Starting loadouts →')
-  if(key==='gear-equipment')jump('gears','Gear profiles →')
+  if(key==='gear-equipment')jump('gears','Gear models →')
   if(key==='textures'||key==='latest-assets')jump('gallery','Material gallery →')
   if(areas.has(key)){
     for(const type of ['Field','Enemy','Material','Backlog','Change note'])if(list.some(e=>e.kind===type))jump(key+'?kind='+encodeURIComponent(type),type,filters.kind===type)
@@ -55,8 +55,10 @@ function sectionRows(key){
 function inventory(key,params){
   const filters=Object.fromEntries(params)
   document.body.classList.add('filtering')
-  const title=areas.get(key)||labels[key]
-  const list=sectionRows(key)
+  const category=key==='collection'
+  const subset=category?catalog.filter(e=>e.topic===filters.topic&&e.kind===filters.kind):null
+  const title=category?subset[0]?.kind||'Collection':areas.get(key)||labels[key]
+  const list=subset||sectionRows(key)
   const values=field=>[...new Set(list.flatMap(e=>field==='area'&&e.places?.length?e.places:e[field]))].sort()
   const context={
     resources:'Original asset measurements and scene links. The index contains no extracted game artwork.',
@@ -66,9 +68,9 @@ function inventory(key,params){
     'gear-equipment':'Choose a starting loadout to see the frame, engine, armour and all three slots. Design entries show proposed changes.',
     inventory:'Browse project work and original game data. Choose Unfinished under status to see work still in progress.'
   }
-  page.innerHTML=heading(title,'Project inventory')+
+  page.innerHTML=heading(esc(title),category?esc(subset[0]?.topic||'Project Animus'):'Project Animus')+
     (context[key]?`<p class="guide">${context[key]}</p>`:'')+
-    shortcuts(key,list,filters)+`<form id="filters">
+    (category?'<div class="links"><a href="#'+topicKey(subset[0]?.topic)+'">‹ '+esc(subset[0]?.topic||'Home')+'</a></div>':shortcuts(key,list,filters))+`<form id="filters">
       <input type="search" name="q" placeholder="Search ${esc(title.toLowerCase())}" aria-label="Search records" value="${esc(filters.q||'')}">
       ${areas.has(key)?'':dropdown('area','All areas',values('area'),filters)}
       ${dropdown('topic','All categories',values('topic'),filters)}
@@ -81,6 +83,7 @@ function inventory(key,params){
   function update(requested=1){
     const query=new URLSearchParams()
     for(const [name,value] of new FormData(form))if(value)query.set(name,value)
+    if(category){query.set("topic",filters.topic||"");query.set("kind",filters.kind||"")}
     if(key==='resources'&&/^\d+$/.test(filters.field))query.set('field',filters.field)
     const criteria=Object.fromEntries(query)
     const result=query.size?list.filter(matchQuery(criteria)):list
