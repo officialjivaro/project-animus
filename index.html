@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1017">
+  <meta name="description" content="Explore Project Animus, a fan project enhancing Xenogears. Follow area changes, battle systems, models and development milestones.">
+  <title>Project Animus</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button id="menu" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+    <a class="brand" href="#overview"><i></i> Project <b>Animus</b></a>
+    <form id="find" role="search"><input id="global" type="search" placeholder="Search the inventory" aria-label="Search the inventory"><button aria-label="Run search">⌕</button></form>
+    <a class="updates" href="#archive">Journal <span>↗</span></a>
+  </header>
+  <nav id="sidebar" aria-label="Project sections"></nav>
+  <main id="main">
+    <section id="page"></section>
+    <section id="model-panel" hidden>
+      <div class="stage">
+        <canvas id="model" tabindex="0" aria-label="3D model. Use arrow keys to orbit and plus or minus to zoom."></canvas>
+        <button id="load">Load model</button>
+        <div class="tools"><span>Drag to orbit · Scroll to zoom</span><button id="reset">↺ Reset</button></div>
+      </div>
+      <div id="study-info"></div>
+    </section>
+    <section id="comparison" hidden>
+      <div id="sand">
+        <canvas id="old"></canvas><canvas id="fresh"></canvas>
+        <b>Before · Mirrored</b><b>After · Continuous</b>
+        <input type="range" aria-label="Reveal old and new sand" value="46" min="0" max="100">
+      </div>
+      <div id="sand-info"></div>
+    </section>
+    <footer>Project Animus &nbsp; / &nbsp; Independent Xenogears fan project</footer>
+  </main>
+  <script src="journal.js"></script>
+  <script src="catalog.js"></script>
+  <script src="viewer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
