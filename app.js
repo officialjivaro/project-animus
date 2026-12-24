@@ -107,6 +107,7 @@ function dropdown(name,placeholder,values,filters){
 function inventory(key,params){
   const filters=Object.fromEntries(params)
   const scope={area:areas.get(key),topic:topics[key]}
+  document.body.classList.add('filtering')
   const title=scope.area||labels[key]
   const list=entries.filter(e=>(!scope.area||scope.area===e.area)&&(!scope.topic||scope.topic===e.topic))
   const values=field=>[...new Set(list.map(e=>e[field]))].sort()
@@ -150,6 +151,7 @@ function inventory(key,params){
 }
 function navigate(){
   setMenu(false)
+  document.body.classList.remove('filtering')
   closeStudy()
   modelPanel.hidden=comparison.hidden=true
   let [key,query]=location.hash.slice(1).split('?')
