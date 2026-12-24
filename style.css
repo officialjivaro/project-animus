@@ -369,3 +369,5 @@ article .portrait{width:min(100%,270px);margin-block:20px}
  .lineup{grid-template-columns:repeat(5,1fr)}
  .lineup span:nth-child(n+6){display:none}
 }
+#retryView{position:absolute;z-index:3;inset:auto auto 22%;padding:12px 20px;background:#191e26;color:white;border:1px solid var(--red)}
+#showAll{display:block;margin-top:12px;background:#1c2738;color:white;border:1px solid #6b839e;padding:12px}

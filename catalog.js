@@ -5,7 +5,7 @@ const topics = {
   enemies:'Enemies', ui:'UI', unreal:'Unreal', rendering:'Rendering',
   characters:'Characters', locations:'Locations', 'player-features':'Player features',
   audio:'Audio', performance:'Performance', engine:'Engine', resources:'Asset index',
-  textures:'Textures', 'roadmap-notes':'Roadmap'
+  'roadmap-notes':'Roadmap'
 }
 const labels = {
   ...topics, areas:'Areas', models:'3D gallery', notes:'Project notes', overview:'Home', inventory:'Search everything', roadmap:'Roadmap', archive:'Journal',
@@ -77,7 +77,7 @@ function loadData(name){
   if(window[name])return Promise.resolve()
   if(!loaded[name])loaded[name]=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src='data/'+name+'.js?v=12'
+    script.src='data/'+name+'.js?v=14'
     script.onload=resolve
     script.onerror=()=>{delete loaded[name];reject(Error(name))}
     document.head.append(script)
@@ -86,7 +86,7 @@ function loadData(name){
 }
 let coreReady=false,assetsReady=false
 async function prepare(key){
-  if(!key||key==='overview'||key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
+  if(!key||key==='overview'||key==='roadmap'||key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
   if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='notes')return
   if(!key||['overview','study','roadmap','latest-assets'].includes(key)||models.some(e=>e.media===key))return
   const assets=key==='inventory'||key==='resources'||key.startsWith('entry-asset-')||key.startsWith('build-')

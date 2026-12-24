@@ -72,7 +72,8 @@ function sceneIndex(key,params){
     const q=normalize(search.value).trim(),group=filter?.value
     const view=availability?.value
     const showView=id=>Library.ready||view==='all'||hasPreview(id)&&(!view||(view==='paint')===!!plates[id][1])
-    const rows=scenes.filter(([id,title])=>showView(id)&&(!group||id.startsWith(group+':'))&&normalize(title+' '+id).includes(q))
+    const candidates=scenes.filter(([id,title])=>(!group||id.startsWith(group+':'))&&normalize(title+' '+id).includes(q))
+    const rows=candidates.filter(([id])=>showView(id))
     const limit=18,max=Math.ceil(rows.length/limit),num=Math.max(1,Math.min(max,parseInt(n)||1))
     const link=page=>{
       const query=new URLSearchParams()
@@ -83,7 +84,9 @@ function sceneIndex(key,params){
       return '#'+key+(query.size?'?'+query:'')
     }
     const pager=max>1?`<div class="pager">${num>1?`<a href="${link(num-1)}">← Prev</a>`:''} ${num} / ${max} ${num<max?`<a href="${link(num+1)}">Next →</a>`:''}</div>`:''
-    $('#matches').textContent=pretty(rows.length)+(key==='areas'?' places':' views')
+    const unit=key==='areas'?'place':'model'
+    $('#matches').textContent=pretty(rows.length)+' '+unit+(rows.length===1?'':'s')
+    const empty=candidates.length?'<p class="guide">No previews match these filters. <button id="showAll">Include unfinished work</button></p>':'<p>No matches. Try a shorter name.</p>'
     $('#sceneResults').innerHTML=pager+`<div class="studies catalogue">${rows.slice((num-1)*limit,num*limit).map(([id,name])=>{
       const [type,index,variant]=id.split(':')
       const extra=byName.get(name)>1?' · '+index+(variant?'–'+variant:''):''
@@ -91,7 +94,8 @@ function sceneIndex(key,params){
       if(hasPreview(id))return tile(id,name,group)
       const body=`<div><small>${esc(group)}</small><h3>${esc(name)}</h3><small>${Library.ready?'Open model →':'Awaiting a preview'}</small></div>`
       return Library.ready?`<a class="noArt" href="${sceneHref(id)}">${body}</a>`:`<div class="noArt">${body}</div>`
-    }).join('')||'<p>No matches. Try a shorter name.</p>'}</div>`+pager
+    }).join('')||empty}</div>`+pager
+    if(!rows.length&&candidates.length)$('#showAll').onclick=()=>{availability.value='all';show()}
     if(location.hash!==link(num))history.replaceState(null,'',link(num))
   }
   if(availability)availability.onchange=()=>show()
@@ -111,7 +115,7 @@ function exhibition(key,params){
     return
   }
   if(key==='notes'){
-    page.innerHTML+=jumpCards([['archive','Journal'],['roadmap','Roadmap'],['backlog','Open work'],['ui','Menus & interface'],['rendering','Lighting & shadows'],['audio','Sound'],['player-features','Player features'],['performance','Performance'],['engine','Engine'],['inventory','Search everything'],['resources','Asset index']])
+    page.innerHTML+=jumpCards([['archive','Journal'],['roadmap','Roadmap'],['backlog','Open work'],['ui','Menus & interface'],['rendering','Lighting & shadows'],['audio','Sound'],['player-features','Player features'],['performance','Performance'],['engine','Engine'],['unreal','Unreal Engine'],['inventory','Search everything'],['resources','Asset index']])
     return
   }
   if(key==='story'){

@@ -5,7 +5,7 @@ const hasPreview=id=>Object.hasOwn(plates,id)
 function tile(id,title,subtitle){
   const r=plates[id]
   return `<a class="studyCard ${r[1]?'paint':'clay'}" href="${sceneHref(id)}">
-    <div class="art"><img src="${artURL(id,'cover')}" alt="" loading="lazy" decoding="async"><b>${r[1]?'Colour':'Shape'}</b></div>
+    <div class="art"><img src="${artURL(id,'cover')}" alt="" loading="lazy" decoding="async"><b>${r[4]?'Detail':r[1]?'Colour':r[2]*2<r[3]?'Parts':'Shape'}</b></div>
     <div><small>${esc(subtitle)}</small><h3>${esc(title)}</h3><i>↗</i></div></a>`
 }
 function showPlates(id,name,home){
@@ -17,8 +17,8 @@ function showPlates(id,name,home){
   }
   const [steps,coloured,shaped,total]=data
   const verbs=coloured?'Latest':'Latest shape'
-  const note=id==='field:15'?'Mountain Path shown without the surrounding sky and distant hills.':
-    coloured+shaped<total?'Work in progress. This view shows the parts rebuilt so far.':!coloured?'A study of the new geometry, without paint.':''
+  const note=data[4]==='detail'?'Close-up of rebuilt details. The rest of the scene is outside this view.':id==='field:15'?'Mountain Path shown without the surrounding sky and distant hills.':
+    coloured+shaped<total?'Work in progress. Only the rebuilt parts are shown.':!coloured?'A study of the new geometry, without paint.':''
   host.classList.add('turntable')
   host.innerHTML=`
     <div class="modes" role="group" aria-label="Version">
@@ -28,6 +28,7 @@ function showPlates(id,name,home){
       <div class="frame" id="after"><img draggable="false" alt="${esc(name)} · ${verbs}"></div>
       <div class="frame" id="before" hidden><img draggable="false" alt="${esc(name)} · Original shape"></div>
     </div>
+    <button id="retryView" hidden>Image unavailable · Retry</button>
     <button class="handle" aria-label="Move comparison line" hidden>↔</button>
     <div class="frameTools">
       <div><button aria-label="Previous angle" id="prev">‹</button><output></output><button aria-label="Next angle" id="next">›</button></div>
@@ -41,6 +42,13 @@ function showPlates(id,name,home){
   const output=host.querySelector('output'),buttons=host.querySelectorAll('[data-mode]')
   let angle=0,zoom=1,x=0,y=0,mode='new',pct=50,waiting,closed=false
   const held=new Map()
+  const retry=host.querySelector('#retryView')
+  const failed=new Set()
+  for(const image of [old,current]){
+    image.onload=()=>{failed.delete(image);retry.hidden=!failed.size}
+    image.onerror=()=>{failed.add(image);retry.hidden=false}
+  }
+  retry.onclick=()=>{retry.hidden=true;draw(angle)}
   function transform(){
     const limit=(zoom-1)*.5
     x=Math.min(limit*orbit.clientWidth,Math.max(-limit*orbit.clientWidth,x))
@@ -50,6 +58,7 @@ function showPlates(id,name,home){
   function divider(value){
     pct=Math.min(98,Math.max(2,value))
     line.style.left=pct+'%'
+    after.style.clipPath=mode==='split'?'inset(0 0 0 '+pct+'%)':''
     before.style.clipPath=mode==='split'?'inset(0 '+(100-pct)+'% 0 0)':''
   }
   function draw(next){
@@ -61,14 +70,18 @@ function showPlates(id,name,home){
     waiting=setTimeout(()=>{
       if(closed||navigator.connection?.saveData)return
       for(const dir of [-1,1]){
-        const img=new Image()
-        img.src=artURL(id,(mode==='old'?'b':'a')+((angle+steps+dir)%steps))
+        for(const layer of mode==='split'?['a','b']:[mode==='old'?'b':'a']){
+          const img=new Image()
+          img.fetchPriority='low'
+          img.src=artURL(id,layer+((angle+steps+dir)%steps))
+        }
       }
     },240)
   }
   function change(view){
     mode=view
     for(const b of buttons){b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))}
+    failed.clear();retry.hidden=true
     line.hidden=mode!=='split';before.hidden=mode==='new';after.hidden=mode==='old'
     divider(pct);draw(angle)
   }
@@ -105,7 +118,7 @@ function showPlates(id,name,home){
     if(!p)return
     const dist=held.size===2?distance():0,dx=e.clientX-p.x,dy=e.clientY-p.y
     p.x=e.clientX;p.y=e.clientY
-    if(dist)scale(distance()/dist)
+    if(dist&&distance())scale(distance()/dist)
     if(dist||e.shiftKey||e.buttons===2||zoom>1&&e.pointerType==='touch'){
       x+=dx;y+=dy;transform()
     }else{

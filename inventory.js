@@ -56,7 +56,6 @@ function inventory(key,params){
     resources:'Original asset measurements and scene links. The index contains no extracted game artwork.',
     backlog:'Open tasks from the project backlog. Planned work and changes still being checked appear together here.',
     archive:'Dated project milestones and player-facing change notes. Reported changes reflect the entry date.',
-    gears:'Open a Gear profile to compare the original specifications with proposed changes. A public 3D Gear model is still pending.',
     'gear-equipment':'Choose a starting loadout to see the frame, engine, armour and all three slots. Design entries show proposed changes.',
     inventory:'Browse project work and original game data. Choose Unfinished under status to see work still in progress.'
   }

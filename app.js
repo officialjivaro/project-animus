@@ -32,6 +32,8 @@ function roadmap(){
       const e=byId.get(id)
       return `<a href="${linkTo(e)}" class="node ${slug(progress(e))}"><strong>${e.title}</strong>${status(e)}</a>`
     }).join('')}</section>`).join('')}</div>
+    <div class="subhead"><h2>Explore the opening route</h2><a href="#areas">All places →</a></div>
+    <div class="studies catalogue">${route.map(name=>locationTarget(slug(name))?.slice(6)).filter(id=>id&&hasPreview(id)).map(id=>tile(id,atlas.find(e=>e[0]===id)[1],'Area')).join('')}</div>
     <div class="subhead"><h2>Story & world plans</h2></div>${entries.filter(e=>e.topic==='Story').map(record).join('')}`
 }
 
@@ -61,7 +63,7 @@ function detail(e){
   const character=e.kind==='Character stats'
   const canonical=character?'characters':e.kind==='Backlog'?'backlog':e.kind==='Change note'?'archive':e.kind==='Field'?'areas':topicKey(e.topic)
   const focus=e.kind==='Field'?'field:'+e.stats.Field:e.kind==='Model'?e.nativeKey:null
-  const direct=focus?sceneHref(focus)+(e.kind==='Model'?'?part='+e.key:''):e.media?studyLink(e):null
+  const direct=focus?sceneHref(focus)+(e.kind==='Model'&&Library.ready?'?part='+e.key:''):e.media?studyLink(e):null
   const version=direct&&(!focus||Library.ready||hasPreview(focus))?`<a class="primary" href="${direct}">${focus&&!Library.ready?'View scene':'Open 3D view'} ↗</a>`:''
   const body=e.body&&e.kind!=='Field'?`<p>${esc(e.body)}</p>`:''
   const guide=e.state==='Design'?'Planned change':e.state==='Reference'?'Original game':e.state
@@ -77,7 +79,7 @@ function detail(e){
     ${properties(character?Object.fromEntries(Object.entries(e.stats).filter(([k])=>!['Character','ID'].includes(k))):e.key?{'Asset ID':e.key,...assetStats(e),'Scenes':e.scene.join(', ')||'No scene listed'}:e.stats)}
     ${moveTable(e.moves)}
     ${model&&(hasPreview(model[0])||Library.ready)?`<a class="primary" href="${sceneHref(model[0])}">View ${esc(e.title)} ↗</a>`:''}
-    ${!direct&&local&&(Library.ready||hasPreview('field:'+local))?`<div class="links"><a href="#${locationTarget(slug(e.area))}">Explore ${esc(e.area)} →</a></div>`:''}
+    ${!direct&&local&&(Library.ready||hasPreview(typeof local==='number'?'field:'+local:local))?`<div class="links"><a href="#${locationTarget(slug(e.area))}">Explore ${esc(e.area)} →</a></div>`:''}
     ${e.kind==='Backlog'||e.state==='Reported'?'':e.title.includes('Weltall')&&!model?'<div class="links"><a href="#scene-battle-gear:2">View Weltall →</a></div>':''}</article>
     ${more.length?`<div class="subhead"><h2>${character?'Deathblows':e.id==='gear-loadouts'?'Starting loadouts':'Revised starting parts'}</h2></div>`+more.map(record).join(''):''}`
 }

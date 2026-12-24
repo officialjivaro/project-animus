@@ -26,16 +26,29 @@ async function openScene(id,part,returnTo){
   const [family,index]=id.split(':'),field=family==='field',landscape=field||family==='world'||family==='battle-arena'
   const home=field||family==='world'?'areas':family==='battle-arena'?'combat':family==='battle-enemy'?'enemies':'gears'
   const name=item[1]
-  const variations=atlas.filter(([key,,n,hash])=>key!==id&&(Library.ready||hasPreview(key))&&hash===item[3]&&home==='gears'&&/^(gear04|battle-gear|battling):/.test(key))
-  const label=key=>({'battle-gear':'Battle',gear04:'Story',battling:'Arena'})[key.split(':')[0]]||'View'
+  const variations=atlas.filter(([key,,,hash,family])=>key!==id&&(Library.ready||hasPreview(key))&&(hash===item[3]||family&&family===item[4])&&home==='gears'&&/^(gear04|battle-gear|battling):/.test(key))
+  const label=key=>{
+    const [type,n]=key.split(':')
+    const count=[item,...variations].filter(e=>e[0].startsWith(type+':')).length
+    return (({'battle-gear':'Battle',gear04:'Story',battling:'Arena'})[type]||'View')+(count>1?' '+n:'')
+  }
   const variantLinks=home==='gears'?[[id],...variations].sort(([a],[b])=>a.localeCompare(b)).map(([key])=>
     '<a class="'+(key===id?'active':'')+'" href="#scene-'+key+'">'+label(key)+'</a>').join(''):''
-  const hatch=['gear04:0','battle-gear:2','gear04:7'].includes(id)
+  const hatch=['gear04:0','battle-gear:2','gear04:7','battling:0'].includes(id)
   page.innerHTML='<div class="sceneHead"><div><a class="back" href="#'+(returnTo||home)+'">‹ '+esc(labels[home])+'</a><h1>'+esc(name)+'</h1></div>'+
     '<div class="switches">'+variantLinks+(hatch?'<a href="#scene-'+(id==='gear04:7'?'battle-gear:2':'gear04:7')+'">'+(id==='gear04:7'?'Closed hatch':'Open hatch')+'</a>':'')+
     (Library.ready&&item[2]>1?'<select id="objects" aria-label="View individual model"><option value="">Full scene</option></select>':'')+'</div></div>'+
     '<div id="viewport" class="viewport">'+(Library.ready?'<p class="loadText">Opening model…</p>':'')+'</div>'
   const host=$('#viewport')
+  if(field&&item[4]?.length){
+    const nearby=item[4].map(n=>atlas.find(e=>e[0]==='field:'+n))
+      .filter(e=>e&&(Library.ready||hasPreview(e[0])))
+    if(nearby.length){
+      const links=nearby.map(([key,title])=>hasPreview(key)?tile(key,title,'Nearby'):
+        '<a class="noArt" href="'+sceneHref(key)+'">'+esc(title)+' →</a>').join('')
+      host.insertAdjacentHTML('afterend','<div class="subhead"><h2>Connected places</h2></div><div class="studies catalogue">'+links+'</div>')
+    }
+  }
   if(!Library.ready)return showPlates(id,name,home)
   const controller=new AbortController(),signal=controller.signal
   let view
