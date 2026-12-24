@@ -1,34 +1,30 @@
 // The public gallery and the local collection share navigation and permanent links.
 const exhibits=['areas','gears','characters','items','combat','enemies','story','models','notes']
 const mainSections=['areas','gears','characters','combat','items','enemies','story']
-const studyNames={tower:'Dazil Tower',sunny:'Sunny Homestead',trail:'Woodland Path',workshop:'Workshop · First design','workshop-v2':'Citan’s Workshop',outbuilding:'Storage Shed'}
-const displayOrder=['workshop-v2','trail','sunny','tower','outbuilding','workshop']
+const studyNames=Object.fromEntries(models.map(e=>[e.media,e.title]))
+const displayOrder=models.map(e=>e.media)
 const cover=id=>mediaURL('media/view-'+id+'.webp')
 const sceneHref=id=>'#scene-'+id
 function studyCards(ids){
-  return `<div class="studies">${ids.map(id=>`<a class="studyCard card-${id}" href="#${id==='workshop-v2'?'workshop-compare':id}">
-    <div class="art"><img src="${cover(id)}" alt=""><b>${id==='workshop-v2'?'3D · Compare':'3D'}</b></div>
-    <div><small>${esc(models.find(m=>m.media===id).area)}</small><h3>${studyNames[id]}</h3><i>↗</i></div></a>`).join('')}</div>`
+  return `<div class="studies">${ids.map(id=>`<a class="studyCard card-${id}" href="#${id}">
+    <div class="art"><img src="${cover(id)}" alt=""><b>3D</b></div>
+    <div><small>Reconstruction</small><h3>${studyNames[id]}</h3><i>↗</i></div></a>`).join('')}</div>`
 }
 function overview(){
   page.innerHTML=`<section class="hero">
-    <a class="landmark" href="#tower" aria-label="Explore the Dazil tower"><i class="spire"></i><span>Dazil Tower ↗</span></a>
+    <a class="landmark" href="#tower" aria-label="Explore Dazil Tower"><i class="spire"></i><span>Dazil Tower ↗</span></a>
     <small>Xenogears &nbsp; / &nbsp; A fan project</small><h1>Project<br><em>Animus</em></h1>
     <p>From the timber houses of Lahan to the sands of Dazil, explore a world being rebuilt by hand.</p>
-    <a class="primary" href="#${Library.ready?'scene-field:15':'workshop-compare'}">${Library.ready?'Explore Mountain Path':'Compare in 3D'} <b>↗</b></a>
-    <a class="inlineLink" href="#${Library.ready?'scene-battle-gear:2':'models'}">${Library.ready?'View Weltall':'3D gallery'} →</a>
+    <a class="primary" href="#${Library.ready?'scene-field:15':'tower'}">${Library.ready?'Explore Mountain Path':'Explore Dazil in 3D'} <b>↗</b></a>
+    <a class="inlineLink" href="#${Library.ready?'scene-battle-gear:2':'areas'}">${Library.ready?'View Weltall':'Explore areas'} →</a>
   </section>
-  <div class="subhead"><h2>Explore in 3D</h2><a href="#models">Full gallery →</a></div>
-  ${studyCards(displayOrder.slice(0,3))}
-  <div class="subhead"><h2>Before &amp; after</h2><a href="#compare">Compare the sand →</a></div>
-  <a href="#compare" class="sandBanner"><div><small>DAZIL</small><h2>A desert without seams</h2><span>Drag across the dunes to see what changed →</span></div></a>
   <div class="subhead"><h2>Inside the project</h2></div>
-  <div class="collection">${[['areas','Places'],['gears','Gears'],['characters','Characters'],['combat','Combat'],['story','Story'],['roadmap','Roadmap']].map(([key,v])=>`<a href="#${key}">${v}<i>↗</i></a>`).join('')}</div>`
+  <div class="collection">${[['areas','Areas'],['gears','Gears'],['characters','Characters'],['combat','Combat'],['items','Items'],['enemies','Enemies'],['story','Story'],['roadmap','Roadmap'],['archive','Journal']].map(([key,v])=>`<a href="#${key}">${v}<i>↗</i></a>`).join('')}</div>`
 }
-const areaRoutes={lahan:1,'mountain-path':15,'citan-s-house':17,workshop:21,'black-moon-forest':22,dazil:29,desert:46,'world-map':'world:0',woodland:'trail'}
+const areaRoutes={lahan:1,'mountain-path':15,'citan-s-house':17,workshop:21,'black-moon-forest':22,dazil:29,desert:46,'world-map':'world:0'}
 function locationTarget(id){
   const dest=areaRoutes[id]
-  return dest==='trail'?'trail':dest?'scene-'+(typeof dest==='number'?'field:'+dest:dest):null
+  return dest?'scene-'+(typeof dest==='number'?'field:'+dest:dest):null
 }
 const scenesFor={
   areas:[['field','Locations'],['world','World map']],
@@ -85,11 +81,11 @@ function exhibition(key,params){
   const notice=local?'':`<div class="localTip">These 3D views use your local Project Animus files. <a href="#models">Browse the public 3D gallery →</a></div>`
   page.innerHTML=heading(title,key==='gears'?'Model gallery':'Project Animus')
   if(key==='models'){
-    page.innerHTML+=studyCards(displayOrder)+`<div class="subhead"><h2>Materials</h2><a href="#gallery">View all →</a></div>`+galleryStrip(gallery.slice(0,6))
+    page.innerHTML+=studyCards(displayOrder)
     return
   }
   if(key==='notes'){
-    page.innerHTML+=jumpCards([['archive','Journal'],['roadmap','Roadmap'],['backlog','Open work'],['ui','Menus & interface'],['rendering','Lighting & shadows'],['unreal','Unreal Engine'],['audio','Sound'],['player-features','Player features'],['performance','Performance'],['engine','Engine'],['inventory','Search everything'],['resources','Asset index']])
+    page.innerHTML+=jumpCards([['archive','Journal'],['roadmap','Roadmap'],['backlog','Open work'],['ui','Menus & interface'],['rendering','Lighting & shadows'],['audio','Sound'],['player-features','Player features'],['performance','Performance'],['engine','Engine'],['inventory','Search everything'],['resources','Asset index']])
     return
   }
   if(key==='story'){
@@ -110,7 +106,6 @@ function exhibition(key,params){
     page.innerHTML+=jumpCards([['character-equipment','Character equipment'],['gear-equipment','Gear equipment'],...['Healing item','Accessory','Special item','Doll','Elemental ring','Boss reward','Rare drop','Item source','Drop revision'].map(k=>['collection?topic=Items&kind='+encodeURIComponent(k),({'Accessory':'Accessories','Item source':'Where to find items','Drop revision':'Planned drop changes'})[k]||k+'s'])])
     return
   }
-  if(key==='areas'&&!local)page.innerHTML+=studyCards(['sunny','workshop-v2','tower'])+'<div class="subhead"><h2>Area dioramas</h2></div>'
   if(key==='combat')page.innerHTML+=jumpCards(['Command','Deathblow','Gear move','Gear special','Condition','Buff','Battle terrain'].map(k=>['collection?topic=Combat&kind='+encodeURIComponent(k),k==='Battle terrain'?k:k+'s']))+'<div class="subhead"><h2>Battlefields</h2></div>'
   if(key==='enemies')page.innerHTML+=jumpCards([['collection?topic=Enemies&kind=Enemy','Enemy guide','Moves, locations & drops'],['collection?topic=Enemies&kind=Boss','Bosses']])+'<div class="subhead"><h2>3D models</h2></div>'
   page.innerHTML+=notice+'<div id="sceneList"></div>'

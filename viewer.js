@@ -23,7 +23,7 @@ function mountTower(binary,ironURL) {
 let active='tower'
 const studies={}
 let viewing=false
-const frames={tower:[.65,.22,22],sunny:[.5,.18,5.6],trail:[-.32,.85,23],workshop:[-.52,.28,10.7],'workshop-v2':[-.52,.28,10.7],outbuilding:[.55,.25,5]}
+const frames={tower:[.65,.22,22]}
 function installStudy(id,parts){
   studies[id]=parts
   if(viewing && active===id) display(id)
@@ -118,7 +118,7 @@ function display(id){
       gl.viewport(0,0,w,h)
     }
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    const size=(id==="trail"?Math.min(w,h*1.4):Math.min(h,w*1.15))*zoom/span*(id==="tower"?1.9:1.62)
+    const size=Math.min(h,w*1.15)*zoom/span*1.9
     gl.uniform2f(angle,yaw,pitch)
     gl.uniform2f(scale,size/w,size/h)
     for(const part of parts){
@@ -194,37 +194,8 @@ function loadStudy(){
   if(studies[active]) return display(active)
   if(typeof embeddedStudies!=='undefined') return embeddedStudies[active]()
   const script=document.createElement('script')
-  script.src=active+'.js?v=6'
+  script.src=active+'.js?v=12'
   script.onerror=()=>loadButton.textContent='Retry study'
   document.body.append(script)
 }
 loadButton.onclick=loadStudy
-
-
-// Same pixel pitch and mirrored addressing as the original comparison.
-function loadTile(id,path,repeat){
-  const image=new Image()
-  image.onload=()=>{
-    const board=document.querySelector(id)
-    board.width=1212
-    board.height=1088
-    const ctx=board.getContext('2d')
-    for(let y=0;y<repeat;y++) for(let x=0;x<repeat;x++){
-      ctx.save()
-      ctx.translate((x+x%2)*image.width,(y+y%2)*image.height)
-      ctx.scale(x%2?-1:1,y%2?-1:1)
-      ctx.drawImage(image,0,0)
-      ctx.restore()
-    }
-  }
-  image.src=path
-}
-const slider=document.querySelector('#sand input')
-slider.oninput=()=>document.querySelector('#sand').style.setProperty('--split',slider.value+'%')
-slider.oninput()
-
-function openComparison(){
-  if(document.querySelector('#old').width===1212)return
-  loadTile('#old',typeof embeddedSand==='undefined'?'receiver.png':embeddedSand.old,4)
-  loadTile('#fresh',typeof embeddedSand==='undefined'?'continuous.png':embeddedSand.fresh,1)
-}

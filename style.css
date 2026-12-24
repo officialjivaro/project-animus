@@ -67,24 +67,15 @@ h2{font:600 23px/1.25 'Segoe UI',Arial,sans-serif}
 .node.planned:before,.node.held:before{border:1px dashed #94a4b8;background:#151b23}
 article{padding:clamp(18px,4vw,56px)}
 article small{margin-left:14px}
-article p,#study-info p,#sand-info p{margin:18px 0;max-width:66ch;font-size:18px;line-height:1.7;color:#ccd6e3}
+article p,#study-info p{margin:18px 0;max-width:66ch;font-size:18px;line-height:1.7;color:#ccd6e3}
 #model-panel{display:grid;grid-template-columns:60% 1fr;gap:24px;align-items:center}
-.stage,#sand{height:clamp(360px,58vh,710px);position:relative;overflow:hidden;background:linear-gradient(#7dc8e016 1px,transparent 1px),linear-gradient(90deg,#7dc8e016 1px,transparent 1px),radial-gradient(ellipse,#294156,#0b131c 76%);background-size:32px 32px,32px 32px,cover;border:1px solid #445465}
+.stage{height:clamp(360px,58vh,710px);position:relative;overflow:hidden;background:linear-gradient(#7dc8e016 1px,transparent 1px),linear-gradient(90deg,#7dc8e016 1px,transparent 1px),radial-gradient(ellipse,#294156,#0b131c 76%);background-size:32px 32px,32px 32px,cover;border:1px solid #445465}
 .stage:before{content:'';position:absolute;top:50%;left:50%;width:64%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #73cef250;border-radius:50%;outline:1px dashed #76badc42;outline-offset:14px}
-#model,#sand canvas,#sand input{position:absolute;inset:0;width:100%;height:100%;touch-action:none;object-fit:cover}
+#model{position:absolute;inset:0;width:100%;height:100%;touch-action:none;object-fit:cover}
 #model{cursor:grab}
 #model:active{cursor:grabbing}
 #load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 .tools{position:absolute;inset:auto 14px 12px;justify-content:space-between;font-size:12px}
-#sand{height:clamp(260px,42vw,500px);margin-bottom:22px}
-#fresh{clip-path:inset(0 0 0 var(--split))}
-#sand b{position:absolute;top:14px;left:14px;padding:6px 10px;background:#0c1119;font:13px var(--mono)}
-#sand b+b{left:auto;right:14px}
-#sand input{cursor:ew-resize;opacity:0;margin:0;z-index:2}
-#sand:focus-within{outline:2px solid var(--cyan)}
-#sand:after,#sand:before{content:'';position:absolute;left:var(--split);background:#111820;z-index:1}
-#sand:before{top:0;width:2px;height:100%}
-#sand:after{content:'↔';padding:8px 13px;top:50%;transform:translate(-50%,-50%)}
 footer{padding:26px 0;border-top:1px solid #2e3846;margin-top:38px}
 @media(max-width:1180px){
  .tracks,.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -137,7 +128,7 @@ footer{padding:26px 0;border-top:1px solid #2e3846;margin-top:38px}
 }
 
 
-/* Catalogue, inspection views and textures */
+/* Catalogue and inspection views */
 .guide,article .guide{font:15px/1.6 system-ui;color:#aec0d0;max-width:78ch}
 .heading>div,.record>div,.heading h1,article,.grid a{min-width:0;overflow-wrap:anywhere}
 .heading>a{flex-shrink:0}
@@ -160,16 +151,8 @@ footer{padding:26px 0;border-top:1px solid #2e3846;margin-top:38px}
 table{border-collapse:collapse;text-align:left;font-size:15px}
 th,td{border:1px solid #324050;padding:12px;min-width:70px;overflow-wrap:normal}
 td:nth-child(3),td:nth-child(6){min-width:140px}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
-.swatches a{display:flex;flex-direction:column;background:#131b25;border:1px solid #2c3a47;overflow:hidden}
-.swatches a:hover{border-color:var(--cyan)}
-.swatches small{margin:12px 12px 5px;color:var(--cyan)}
-.swatches strong{margin:0 12px 16px;line-height:1.25}
-.swatches img{width:100%;aspect-ratio:1.5;object-fit:cover;background:#080e14}
-.material{display:block;margin:22px auto;max-width:100%;max-height:65vh;background:#080e14;object-fit:contain}
 .thumb{height:54px;width:100%;object-fit:cover}
 @media(max-width:640px){
- .swatches,.hero~.swatches{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .thumb{width:70px}
  .links a{padding:8px 10px;font-size:13px}
  #filters select{max-width:100%}
@@ -198,18 +181,17 @@ main{max-width:1550px;margin:var(--bar) auto 0;padding:28px clamp(20px,4vw,70px)
 .hero{min-height:clamp(390px,36vw,600px);padding:clamp(40px,4vw,77px);display:block;background-position:75% 48%}
 .hero p{font-size:clamp(16px,1.2vw,20px);max-width:min(415px,45%);color:#f6ede4}
 .hero h1{font-size:clamp(70px,7.5vw,129px);letter-spacing:1px}
-.hero small,.heading small,.studyCard small,.sandBanner small{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:2px;color:#efcfa4}
+.hero small,.heading small,.studyCard small{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:2px;color:#efcfa4}
 .inlineLink{font-weight:600;margin-left:20px;font-size:15px;text-shadow:0 2px 8px #000}
 .primary{border:0;align-items:center}
 .subhead{margin:36px 0 18px}
 .subhead h2,.sceneHead h1{font:italic 400 clamp(25px,2.8vw,46px)/1.1 var(--heading);text-transform:uppercase;letter-spacing:.6px}
-.subhead a,.back,.localTip a,.heading a,#study-info a,#sand-info a{font-size:15px;color:#a1e2df;font-weight:500}
+.subhead a,.back,.localTip a,.heading a,#study-info a{font-size:15px;color:#a1e2df;font-weight:500}
 .studies,.collection{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .studyCard{position:relative;background:#151a21;border:1px solid #373e48;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);overflow:hidden}
 .studyCard:hover,.collection a:hover{border-color:#fe6a57;color:white}
 .art{position:relative;background:repeating-linear-gradient(-48deg,#ffffff06 0 1px,transparent 1px 8px),radial-gradient(ellipse at 50% 60%,#6a5445,#281e1b 95%);aspect-ratio:1.85;display:grid;place-items:center}
-.card-trail .art,.card-outbuilding .art{background:radial-gradient(ellipse,#3e5a55,#12292b)}
-.card-sunny .art,.card-tower .art{background:radial-gradient(ellipse,#44637a,#171e2a)}
+.card-tower .art{background:radial-gradient(ellipse,#44637a,#171e2a)}
 .art:before{content:'';position:absolute;inset:8% 15%;border-radius:50%;border:1px solid #ffffff20;outline:1px dashed #ffffff30;outline-offset:7px}
 .art img{position:absolute;width:100%;height:98%;object-fit:contain;filter:drop-shadow(0 12px 7px #0007);transition:transform .3s}
 .studyCard:hover img{transform:scale(1.05)}
@@ -217,8 +199,6 @@ main{max-width:1550px;margin:var(--bar) auto 0;padding:28px clamp(20px,4vw,70px)
 .studyCard>div+div{padding:16px 22px 20px;position:relative}
 .studyCard h3{margin:3px 30px 0 0;font-size:clamp(18px,1.7vw,26px);line-height:1.2}
 .studyCard i{position:absolute;right:20px;bottom:20px;font-size:21px;color:var(--red)}
-.sandBanner{display:flex;align-items:center;background:linear-gradient(90deg,#1a1009fa,#361d0a77,transparent),url('media/sand.webp') center/cover;min-height:210px;padding:4%;color:white}
-.sandBanner h2{font-size:clamp(23px,3vw,42px);margin:8px 0}
 .collection{margin:10px 0 24px;gap:10px}
 .collection a{background:linear-gradient(120deg,#1a212c,#10151e);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px;font-weight:600;line-height:1.3;border:1px solid #293341;overflow-wrap:anywhere}
 .collection small{display:block;color:#b7c0cd;font:13px/1.8 system-ui}

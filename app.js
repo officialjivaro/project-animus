@@ -3,11 +3,10 @@ const page = $('#page')
 const menu = $('#menu')
 const sidebar = $('#sidebar')
 const modelPanel = $('#model-panel')
-const comparison = $('#comparison')
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 const navLinks = keys => keys.map(key=>`<a href="#${key}">${esc(labels[key]||areas.get(key))}</a>`).join('')
 $('#primary').innerHTML=navLinks(mainSections)
-sidebar.innerHTML=navLinks(['overview','models','gallery','compare','gear-equipment','character-equipment','roadmap','archive','backlog','notes','inventory'])
+sidebar.innerHTML=navLinks(['overview','models','gear-equipment','character-equipment','roadmap','archive','backlog','notes','inventory'])
 function setMenu(open){
   sidebar.hidden=!open
   menu.setAttribute('aria-expanded',String(open))
@@ -23,7 +22,7 @@ function status(entry){
 }
 function record(entry){
   return `<a class="record" href="${linkTo(entry)}">
-    ${entry.image?`<img class="thumb" alt="" loading="lazy" src="${mediaURL(entry.image)}">`:`<time>${esc(dateLabel(entry))}</time>`}
+    <time>${esc(dateLabel(entry))}</time>
     <div><strong>${esc(entry.title)}</strong><small>${esc([buildName[entry.build||'Native'],entry.topic,entry.area==='Systems'?null:entry.area,entry.stats?.Task||entry.stats?.Enemy||entry.stats?.Pilot||entry.stats?.Character].filter(Boolean).join(' · '))}</small></div>
     ${status(entry)}<i>›</i></a>`
 }
@@ -48,29 +47,22 @@ function moveTable(rows){
     <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 }
 function mediaPage(key){
-  const sand=key==='compare'
-  const selected=sand?entries.find(e=>e.media==='sand'):models.find(e=>e.media===key)||models[0]
-  page.innerHTML=heading(sand?'Dazil sand':studyNames[selected.media],sand?'Before & after':'3D gallery')+
-    (sand?'':'<div class="links"><a href="#models">‹ All models</a>'+ (selected.media.startsWith('workshop')?'<a href="#workshop-compare">Compare both versions →</a>':'')+'</div>')
-  const info=sand?$('#sand-info'):$('#study-info')
-  info.innerHTML=`<h2>${sand?selected.title:selected.area}</h2>
-    <p>${selected.body}</p><a href="${linkTo(selected)}">About this work →</a>`
-  if(sand){
-    comparison.hidden=false
-    openComparison()
-  }else{
-    modelPanel.hidden=false
-    openStudy(selected.media)
-  }
+  const selected=models.find(e=>e.media===key)
+  page.innerHTML=heading(esc(selected.title),'3D gallery')+
+    '<div class="links"><a href="#models">‹ 3D gallery</a></div>'
+  $('#study-info').innerHTML=`<h2>${esc(selected.area)}</h2>
+    <p>${esc(selected.body)}</p><a href="${linkTo(selected)}">About this work →</a>`
+  modelPanel.hidden=false
+  openStudy(key)
 }
 
 
 function detail(e){
   const character=e.kind==='Character stats'
-  const canonical=character?'characters':e.kind==='Backlog'?'backlog':e.kind==='Change note'?'archive':e.kind==='Field'?'areas':e.image?'gallery':topicKey(e.topic)
+  const canonical=character?'characters':e.kind==='Backlog'?'backlog':e.kind==='Change note'?'archive':e.kind==='Field'?'areas':topicKey(e.topic)
   const focus=e.kind==='Field'?'field:'+e.stats.Field:e.kind==='Model'?e.nativeKey:null
   const direct=focus?sceneHref(focus)+(e.kind==='Model'?'?part='+e.key:''):e.media?studyLink(e):null
-  const version=direct?`<a class="primary" href="${direct}">${e.media==='sand'?'Compare':'Open 3D view'} ↗</a>`:''
+  const version=direct?`<a class="primary" href="${direct}">Open 3D view ↗</a>`:''
   const body=e.body&&e.kind!=='Field'?`<p>${esc(e.body)}</p>`:''
   const guide=e.state==='Design'?'Planned change':e.state==='Reference'?'Original game':e.state
   const model=e.topic==='Gears'||e.topic==='Gear equipment'?atlas.find(([key,name])=>key.startsWith('battle-gear:')&&name.toLowerCase()===e.title.toLowerCase()):null
@@ -80,7 +72,6 @@ function detail(e){
   const local=areaRoutes[slug(e.area)]
   page.innerHTML=heading(esc(e.title),esc(e.kind))+`<article><a class="back" href="#${canonical}">‹ ${esc(labels[canonical]||e.topic)}</a>
     <small>${esc(guide)}${e.date?' · '+dateLabel(e):''}</small>
-    ${e.image?`<img class="material" src="${mediaURL(e.image)}" alt="${esc(e.title)}">`:''}
     ${body}${version}
     ${properties(character?Object.fromEntries(Object.entries(e.stats).filter(([k])=>!['Character','ID'].includes(k))):e.key?{'Asset ID':e.key,...assetStats(e),'Scenes':e.scene.join(', ')||'No scene listed'}:e.stats)}
     ${moveTable(e.moves)}
@@ -97,7 +88,7 @@ async function navigate(){
   unloadScene()
   unloadScene=()=>{}
   closeStudy()
-  modelPanel.hidden=comparison.hidden=true
+  modelPanel.hidden=true
   let [key,query]=location.hash.slice(1).split('?')
   const params=new URLSearchParams(query)
   if(key.startsWith('build-')){
@@ -123,11 +114,10 @@ async function navigate(){
       const id=key.slice(6)
       selected=Object.keys(scenesFor).find(k=>scenesFor[k].some(([type])=>id.startsWith(type+':')))||'areas'
       openScene(id,params.get('part'))
-    }else if(key==='workshop-compare'){selected='models';workshopComparison()}
-    else if(exhibits.includes(key))exhibition(key,params)
-    else if(model||key==='compare')mediaPage(key)
+    }else if(exhibits.includes(key))exhibition(key,params)
+    else if(model)mediaPage(key)
     else if(key==='roadmap')roadmap()
-    else if(['inventory','archive','backlog','gallery','collection'].includes(key)||areas.has(key)||Object.hasOwn(topics,key))inventory(key,params)
+    else if(['inventory','archive','backlog','collection'].includes(key)||areas.has(key)||Object.hasOwn(topics,key))inventory(key,params)
     else{selected='overview';overview()}
     for(const a of document.querySelectorAll('header a')){
       if(a.hash==='#'+selected)a.setAttribute('aria-current','page')

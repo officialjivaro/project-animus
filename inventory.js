@@ -2,7 +2,7 @@
 const perPage=36
 const pretty=n=>n.toLocaleString('en-US')
 const choices={
-  inventory:[['backlog','Open work'],['locations','Fields'],['resources','Asset index'],['gallery','Material gallery'],['archive','Dated changes']],
+  inventory:[['backlog','Open work'],['locations','Fields'],['resources','Asset index'],['archive','Dated changes']],
   gears:['Gear profile','Revised stats','Battle values','Gear appearance','Backlog'],
   'gear-equipment':['Starting loadout','Revised starting parts','Engine','Frame','Part','Gear armour','Gear weapon','Gear ammunition'],
   'character-equipment':['Character stats','Equipment','Armour revision','Accessory revision','Glove','Gun','Sword','Whip','Rod'],
@@ -10,7 +10,7 @@ const choices={
   combat:['Deathblow','Condition','Buff','Command','Gear special','Gear move'],
   items:['Healing item','Accessory','Rare drop','Item source','Drop revision'],
   story:['Story option','Translation','Backlog'],
-  resources:['Model','Texture','Surface','Portrait','Field sprite','Battle sprite']
+  resources:['Model','Portrait','Field sprite','Battle sprite']
 }
 function shortcuts(key,list,filters){
   const links=[]
@@ -22,11 +22,10 @@ function shortcuts(key,list,filters){
   }
   if(key==='gears')jump('gear-equipment?kind=Starting+loadout','Starting loadouts →')
   if(key==='gear-equipment')jump('gears','Gear models →')
-  if(key==='textures'||key==='latest-assets')jump('gallery','Material gallery →')
   if(areas.has(key)){
-    for(const type of ['Field','Enemy','Material','Backlog','Change note'])if(list.some(e=>e.kind===type))jump(key+'?kind='+encodeURIComponent(type),type,filters.kind===type)
+    for(const type of ['Field','Enemy','Backlog','Change note'])if(list.some(e=>e.kind===type))jump(key+'?kind='+encodeURIComponent(type),type,filters.kind===type)
   }
-  if(!['inventory','archive'].includes(key))for(const e of list.filter(e=>e.media))jump(studyLink(e), (e.media==='sand'?'Compare':'3D')+' · '+e.title)
+  if(!['inventory','archive'].includes(key))for(const e of list.filter(e=>e.media))jump(studyLink(e), '3D'+' · '+e.title)
   return `<div class="links shortcuts-list">${links.join('')}</div>`
 }
 function dropdown(name,placeholder,values,filters){
@@ -34,17 +33,10 @@ function dropdown(name,placeholder,values,filters){
   return `<select name="${name}" aria-label="${placeholder}"><option value="">${placeholder}</option>
     ${values.map(value=>`<option value="${esc(value)}" ${filters[name]===value?'selected':''}>${esc(name==='build'?buildName[value]:value)}</option>`).join('')}</select>`
 }
-function materialCard(e){
-  return `<a href="${linkTo(e)}"><img loading="lazy" decoding="async" alt="" src="${mediaURL(e.image)}"><small>${esc(e.area)} / Preview</small><strong>${esc(e.title)}</strong></a>`
-}
-function galleryStrip(list){
-  return `<div class="swatches">${list.map(materialCard).join('')}</div>`
-}
 function sectionRows(key){
   if(key==='archive')return journal
   if(key==='backlog')return catalog.filter(e=>e.kind==='Backlog')
-  if(key==='gallery')return gallery
-  if(key==='latest-assets')return [...models,...gallery]
+  if(key==='latest-assets')return models
   if(key==='inventory')return catalog
   const area=areas.get(key)
   const list=catalog.filter(e=>area?inArea(e,area):e.topic===topics[key])
@@ -103,7 +95,7 @@ function inventory(key,params){
     $('#count').innerHTML=(criteria.field?'Field '+criteria.field+' · ':'')+`<span>${pretty(result.length)} of ${pretty(list.length)} records</span>`+pager
     let lastDay=''
     $('#results').innerHTML=!rows.length?'<p>No matches. Clear the filters to browse this section.</p>':
-      (rows.every(e=>e.image)?galleryStrip(rows):rows.map(e=>{
+      (rows.map(e=>{
         const group=key==='archive'&&lastDay!==e.date?`<h2 class="day">${dateLabel(e)}</h2>`:''
         lastDay=e.date
         return group+record(e)

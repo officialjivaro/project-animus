@@ -9,7 +9,7 @@ const topics = {
 }
 const labels = {
   ...topics, areas:'Areas', models:'3D gallery', notes:'Project notes', overview:'Home', inventory:'Search everything', roadmap:'Roadmap', archive:'Journal',
-  gallery:'Materials', backlog:'Open work', study:'3D models', collection:'Collection', compare:'Texture comparison', places:'Areas', ui:'User interface',
+  backlog:'Open work', study:'3D models', collection:'Collection', places:'Areas', ui:'User interface',
   rendering:'Lighting & effects', unreal:'Unreal Engine', story:'Story'
 }
 const areas = new Map(route.map(area=>['area-'+slug(area),area]))
@@ -17,20 +17,11 @@ const byId = new Map()
 const catalog = []
 const journal = []
 const mediaURL = url=>window.embeddedMedia?.[url] || url
-const models = ['tower','sunny','trail','workshop-v2','workshop','outbuilding'].map(id=>entries.find(e=>e.media===id))
-const modelInfo = {
-  workshop:'Workshop · 2,148 triangles',
-  'workshop-v2':'Workshop · 2,144 triangles',
-  outbuilding:'Citan’s house · 278 triangles',
-  tower:'Dazil · 18.63 m tall · 5,520 triangles',
-  sunny:'Lahan · Facade component · 3.96 m tall',
-  trail:'Woodland · 20 m trail · 1.80 m clear width'
-}
+const models = entries.filter(e=>e.media)
 const milestones = [
   ['Opening areas',['lahan-day','mountain-signposts','citan-fit','black-moon-forest','world-map-priorities','dazil-square','beyond-dazil']],
   ['Battle & equipment',['weapon-bonuses','gear-stat-rework','fei-s-deathblows','combat-text-restored','enemy-actions']],
-  ['Save & load',['100-separate-save-slots','steel-save']],
-  ['Unreal traversal',['woodland-path','through-the-workshop-door','unreal-room-loads','packaged-traversal']]
+  ['Save & load',['100-separate-save-slots','steel-save']]
 ]
 const completion = {
   'Available to play':'Installed', Installed:'Installed', Built:'Built',
@@ -43,19 +34,19 @@ const builds = ['Native','Unreal','Project']
 const buildName = {Native:'PC', Unreal:'Unreal', Project:'Project', Reference:'Original'}
 const topicKey = name => Object.keys(topics).find(key=>topics[key]===name)
 const linkTo = entry => '#entry-'+entry.id
-const studyLink = entry => entry.media==='sand'?'#compare':'#'+entry.media
+const studyLink = entry => '#'+entry.media
 const dateFormat = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const dateLabel = entry => entry.date ? dateFormat.format(new Date(entry.date)) : entry.kind
 const normalize = value => value.toLowerCase().replace(/[’']/g,'')
 
-const total=summary.rows+summary.census+entries.length+gallery.length
+const total=summary.rows+summary.census+entries.length
 const searchText=new Map()
 const newest=(a,b)=>(b.date||'').localeCompare(a.date||'')
 function register(rows){
   for(const e of rows){
     e.build??=e.state==='Reference'?'Reference':'Project'
     e.area||='Systems'
-    e.kind??=e.media?(e.media==='sand'?'Comparison':'3D study'):'Milestone'
+    e.kind??=e.media?'3D model':'Milestone'
     if(e.area!=='Systems')areas.set('area-'+slug(e.area),e.area)
     byId.set(e.id,e)
     catalog.push(e)
@@ -64,7 +55,6 @@ function register(rows){
   journal.sort(newest)
 }
 register(entries)
-register(gallery)
 
 const sceneNames={'battle-gear':'Gear battle','battle-arena':'Arena','battle-enemy':'Enemy battle',gear04:'Gear',field:'Field',world:'World map',battling:'Battling'}
 function asset([kind,key,first,second,usage,count]){
@@ -87,7 +77,7 @@ function loadData(name){
   if(window[name])return Promise.resolve()
   if(!loaded[name])loaded[name]=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src='data/'+name+'.js?v=8'
+    script.src='data/'+name+'.js?v=12'
     script.onload=resolve
     script.onerror=()=>{delete loaded[name];reject(Error(name))}
     document.head.append(script)
@@ -97,8 +87,8 @@ function loadData(name){
 let coreReady=false,assetsReady=false
 async function prepare(key){
   if(key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
-  if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='workshop-compare'||key==='notes')return
-  if(!key||['overview','study','compare','roadmap','gallery','latest-assets'].includes(key)||models.some(e=>e.media===key))return
+  if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='notes')return
+  if(!key||['overview','study','roadmap','latest-assets'].includes(key)||models.some(e=>e.media===key))return
   const assets=key==='inventory'||key==='resources'||key.startsWith('entry-asset-')||key.startsWith('build-')
   await Promise.all([loadData('records'),...(assets?[loadData('resources')]:[])])
   if(!coreReady){
