@@ -10,7 +10,7 @@ const topics = {
 const labels = {
   ...topics, areas:'Areas', models:'3D gallery', notes:'Project notes', overview:'Home', inventory:'Search everything', roadmap:'Roadmap', archive:'Journal',
   gallery:'Materials', backlog:'Open work', study:'3D models', collection:'Collection', compare:'Texture comparison', places:'Areas', ui:'User interface',
-  rendering:'Lighting & effects', unreal:'Unreal Engine', story:'Story upgrades'
+  rendering:'Lighting & effects', unreal:'Unreal Engine', story:'Story'
 }
 const areas = new Map(route.map(area=>['area-'+slug(area),area]))
 const byId = new Map()
@@ -97,7 +97,7 @@ function loadData(name){
 let coreReady=false,assetsReady=false
 async function prepare(key){
   if(key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
-  if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='notes')return
+  if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='workshop-compare'||key==='notes')return
   if(!key||['overview','study','compare','roadmap','gallery','latest-assets'].includes(key)||models.some(e=>e.media===key))return
   const assets=key==='inventory'||key==='resources'||key.startsWith('entry-asset-')||key.startsWith('build-')
   await Promise.all([loadData('records'),...(assets?[loadData('resources')]:[])])

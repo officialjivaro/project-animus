@@ -297,3 +297,21 @@ main{max-width:1550px;margin:var(--bar) auto 0;padding:28px clamp(20px,4vw,70px)
  .art{aspect-ratio:2}
  #sidebar a{padding:9px 10px;font-size:14px}
 }
+
+.caption{margin:20px auto;color:#c8d0db;max-width:74ch;text-align:center}
+.sceneHead>span{font-size:14px;color:#d6c4ae}
+@media(max-width:560px){
+ :root,body.filtering{--bar:128px}
+ header{padding:0 12px;grid-template-rows:54px 73px}
+ #primary{display:flex;gap:0;flex-wrap:wrap;align-content:stretch;overflow:visible}
+ #primary a{font-size:13px;justify-content:center;flex:1 0 25%;min-width:0}
+ #primary a:nth-child(n+5){flex-basis:30%}
+ #primary a[aria-current]{background:#311d22}
+ .sceneHead>span{font-size:13px}
+}
+@media(max-width:355px){
+ #primary a{font-size:12px}
+ .brand{font-size:17px}
+ #menu{padding:7px 10px}
+ .hero .primary,.inlineLink{font-size:13px}
+}

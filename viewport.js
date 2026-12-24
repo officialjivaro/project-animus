@@ -31,7 +31,7 @@ function makeViewport(host,scene,landscape,signal){
   const bar=host.querySelector('.modes'),divider=host.querySelector('.divider'),status=host.querySelector('[role=status]')
   let layer='old',yaw,pitch,zoom,dx,dy,ready=false,closed=false,frame,upgrading=false,timer,used=0
   function reset(){
-    yaw=landscape?-.28:0;pitch=landscape?.85:.03;zoom=1;dx=dy=0
+    yaw=scene.angle?.[0]??(landscape?-.28:0);pitch=scene.angle?.[1]??(landscape ? .85 : .03);zoom=1;dx=dy=0
     requestDraw()
   }
   function upload(source,w,h,existing){
@@ -100,6 +100,7 @@ function makeViewport(host,scene,landscape,signal){
           gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.bufferData(gl.ARRAY_BUFFER,p.data,gl.STATIC_DRAW)
         }else gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer)
         gl.bindTexture(gl.TEXTURE_2D,p.texture||original[p.image]||white)
+        if(p.mirror)for(const mode of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,mode,gl.MIRRORED_REPEAT)
         gl.uniform4fv(loc.tint,p.tint);gl.uniform1i(loc.lit,p.lit?1:0);gl.uniform1f(loc.mask,p.mask)
         for(let i=0;i<3;i++)gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,32,i*12)
         gl.drawArrays(gl.TRIANGLES,0,p.data.length/8)
@@ -181,10 +182,10 @@ function makeViewport(host,scene,landscape,signal){
       }
       ready=true;status.textContent='Original · Loading latest…';requestDraw()
     },
-    finish(changed,missed){
+    finish(changed,missed,mode='new'){
       bar.hidden=!changed
       status.textContent=changed?(missed?'Partial update':landscape?'Diorama':''):(missed?'Original · Upgrade unavailable':'Original')
-      setLayer(changed?'new':'old')
+      setLayer(changed?mode:'old')
     },
     close(){
       closed=true;resize.disconnect();clearTimeout(timer);cancelAnimationFrame(frame)

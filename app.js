@@ -122,7 +122,8 @@ async function navigate(){
       const id=key.slice(6)
       selected=Object.keys(scenesFor).find(k=>scenesFor[k].some(([type])=>id.startsWith(type+':')))||'areas'
       openScene(id,params.get('part'))
-    }else if(exhibits.includes(key))exhibition(key,params)
+    }else if(key==='workshop-compare'){selected='models';workshopComparison()}
+    else if(exhibits.includes(key))exhibition(key,params)
     else if(model||key==='compare')mediaPage(key)
     else if(key==='roadmap')roadmap()
     else if(['inventory','archive','backlog','gallery','collection'].includes(key)||areas.has(key)||Object.hasOwn(topics,key))inventory(key,params)
@@ -131,7 +132,7 @@ async function navigate(){
       if(a.hash==='#'+selected)a.setAttribute('aria-current','page')
       else a.removeAttribute('aria-current')
     }
-    document.title=(entry?.title||page.querySelector('h1')?.textContent||labels[selected]||'Home')+' · Project Animus'
+    document.title=selected==='overview'?'Project Animus · Xenogears':(entry?.title||page.querySelector('h1')?.textContent||labels[selected]||'Home')+' · Project Animus'
     window.scrollTo(0,0)
   }catch(error){
     if(version===navigation){

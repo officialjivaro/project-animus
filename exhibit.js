@@ -6,8 +6,8 @@ const displayOrder=['workshop-v2','trail','sunny','tower','outbuilding','worksho
 const cover=id=>mediaURL('media/view-'+id+'.webp')
 const sceneHref=id=>'#scene-'+id
 function studyCards(ids){
-  return `<div class="studies">${ids.map(id=>`<a class="studyCard card-${id}" href="#${id}">
-    <div class="art"><img src="${cover(id)}" alt=""><b>3D</b></div>
+  return `<div class="studies">${ids.map(id=>`<a class="studyCard card-${id}" href="#${id==='workshop-v2'?'workshop-compare':id}">
+    <div class="art"><img src="${cover(id)}" alt=""><b>${id==='workshop-v2'?'3D · Compare':'3D'}</b></div>
     <div><small>${esc(models.find(m=>m.media===id).area)}</small><h3>${studyNames[id]}</h3><i>↗</i></div></a>`).join('')}</div>`
 }
 function overview(){
@@ -15,7 +15,7 @@ function overview(){
     <a class="landmark" href="#tower" aria-label="Explore the Dazil tower"><i class="spire"></i><span>Dazil Tower ↗</span></a>
     <small>Xenogears &nbsp; / &nbsp; A fan project</small><h1>Project<br><em>Animus</em></h1>
     <p>From the timber houses of Lahan to the sands of Dazil, explore a world being rebuilt by hand.</p>
-    <a class="primary" href="#${Library.ready?'scene-field:15':'workshop-v2'}">${Library.ready?'Explore Mountain Path':'Explore the workshop'} <b>↗</b></a>
+    <a class="primary" href="#${Library.ready?'scene-field:15':'workshop-compare'}">${Library.ready?'Explore Mountain Path':'Compare in 3D'} <b>↗</b></a>
     <a class="inlineLink" href="#${Library.ready?'scene-battle-gear:2':'models'}">${Library.ready?'View Weltall':'3D gallery'} →</a>
   </section>
   <div class="subhead"><h2>Explore in 3D</h2><a href="#models">Full gallery →</a></div>
