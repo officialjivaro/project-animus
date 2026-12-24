@@ -50,10 +50,10 @@ function moveTable(rows){
 function mediaPage(key){
   const sand=key==='compare'
   const selected=sand?entries.find(e=>e.media==='sand'):models.find(e=>e.media===key)||models[0]
-  page.innerHTML=heading(sand?'Texture comparison':'3D gallery','Showcase')+
-    (sand?'':`<div class="links">${models.map(e=>`<a href="#${e.media}" class="${e===selected?'chosen':''}">${e.title}</a>`).join('')}<a href="#models">All models →</a></div>`)
+  page.innerHTML=heading(sand?'Dazil sand':studyNames[selected.media],sand?'Before & after':'3D gallery')+
+    (sand?'':'<div class="links"><a href="#models">‹ All models</a>'+ (selected.media.startsWith('workshop')?'<a href="#workshop-compare">Compare both versions →</a>':'')+'</div>')
   const info=sand?$('#sand-info'):$('#study-info')
-  info.innerHTML=`<h2>${studyNames[selected.media]||selected.title}</h2><small>${selected.area||'Dazil · Equal texture scale'}</small>
+  info.innerHTML=`<h2>${sand?selected.title:selected.area}</h2>
     <p>${selected.body}</p><a href="${linkTo(selected)}">About this work →</a>`
   if(sand){
     comparison.hidden=false
@@ -111,6 +111,7 @@ async function navigate(){
     const loading=setTimeout(()=>{if(version===navigation)page.innerHTML='<p>Opening…</p>'},160)
     try{await prepare(key)}finally{clearTimeout(loading)}
     if(version!==navigation)return
+    if(key==='entry-gear-model-hold'){location.replace('#scene-battle-gear:2');return}
     const entry=key.startsWith('entry-')?byId.get(key.slice(6)):null
     const model=models.some(e=>e.media===key)
     let selected=entry?topicKey(entry.topic):model?'models':key

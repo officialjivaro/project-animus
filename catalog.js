@@ -87,7 +87,7 @@ function loadData(name){
   if(window[name])return Promise.resolve()
   if(!loaded[name])loaded[name]=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src='data/'+name+'.js?v=6'
+    script.src='data/'+name+'.js?v=8'
     script.onload=resolve
     script.onerror=()=>{delete loaded[name];reject(Error(name))}
     document.head.append(script)

@@ -64,7 +64,7 @@ function sceneIndex(key,params){
       return '#'+key+(query.size?'?'+query:'')
     }
     const pager=max>1?`<div class="pager">${num>1?`<a href="${link(num-1)}">← Prev</a>`:''} ${num} / ${max} ${num<max?`<a href="${link(num+1)}">Next →</a>`:''}</div>`:''
-    $('#matches').textContent=pretty(rows.length)+(key==='areas'?' places':' models')
+    $('#matches').textContent=pretty(rows.length)+(key==='areas'?' places':' views')
     $('#sceneResults').innerHTML=pager+`<div class="collection">${rows.slice((num-1)*limit,num*limit).map(([id,name])=>{
       const [type,index,variant]=id.split(':')
       const extra=byName.get(name)>1?' · '+index+(variant?'–'+variant:''):''

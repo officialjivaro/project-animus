@@ -4,11 +4,11 @@ const Library=(()=>{
   let root,lookup
   const paths={original:['shared-assets','models','sources','original-catalog'],pack:['xenogears-main','build','packs','lahan-mesh-pilot']}
   const handles={}
-  async function read(type,file,signal){
+  async function read(type,file,signal,preview=false){
     if(!Object.hasOwn(paths,type)||!/^[\w/.-]+$/.test(file)||file.includes('..')||file.startsWith('/'))throw Error('Invalid library entry')
     signal?.throwIfAborted()
     if(desktop){
-      const res=await fetch('/'+type+'/'+file,{cache:'no-store',signal})
+      const res=await fetch('/'+type+'/'+file+(preview?'?preview':''),{cache:'no-store',signal})
       if(!res.ok)throw Error('Missing file')
       return res.arrayBuffer()
     }
@@ -107,12 +107,13 @@ async function openScene(id,part,returnTo){
     const latest=async(o,key)=>{
       const folder=bindings.links[key]
       if(folder){
-        const [raw,img]=await Promise.all([load(folder+'/custom.bin'),load(folder+'/custom.rgba')])
+        const [raw,img]=await Promise.all([load(folder+'/custom.bin'),Library.read('pack',folder+'/custom.rgba',signal,true)])
         signal.throwIfAborted()
         const meta=new DataView(img),w=meta.getUint32(0,true),h=meta.getUint32(4,true)
-        if(!w||!h||w*h*4+8!==img.byteLength)throw Error('Bad texture size')
+        const step=Library.desktop?meta.getUint32(8,true):1
+        if(!w||!h||!step||Math.ceil(w/step)*Math.ceil(h/step)*4+(Library.desktop?12:8)!==img.byteLength)throw Error('Bad texture size')
         const p=Geometry.custom(raw,w,h)
-        view.paint(p,img,w,h,()=>load(folder+'/custom.rgba'))
+        view.paint(p,img,w,h,()=>load(folder+'/custom.rgba'),Library.desktop?step:0)
         return [p]
       }
       const manual=bindings.manual?.[key]

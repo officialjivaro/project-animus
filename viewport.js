@@ -45,12 +45,12 @@ function makeViewport(host,scene,landscape,signal){
     return tex
   }
   const white=upload(new Uint8Array([255,255,255,255]),1,1),original=[]
-  function paint(p,buffer,w,h,load){
+  function paint(p,buffer,w,h,load,previewStep){
     if(closed)return
-    const factor=Math.max(1,Math.ceil(Math.max(w,h)/512))
+    const factor=previewStep||Math.max(1,Math.ceil(Math.max(w,h)/512))
     const width=Math.ceil(w/factor),height=Math.ceil(h/factor)
-    const src=new Uint32Array(buffer,8),small=new Uint32Array(width*height)
-    for(let y=0;y<height;y++)for(let x=0;x<width;x++)small[y*width+x]=src[y*factor*w+x*factor]
+    const src=new Uint32Array(buffer,previewStep?12:8),small=previewStep?src:new Uint32Array(width*height)
+    if(!previewStep)for(let y=0;y<height;y++)for(let x=0;x<width;x++)small[y*width+x]=src[y*factor*w+x*factor]
     p.texture=upload(new Uint8Array(small.buffer),width,height)
     if(factor>1)details.push({p,w,h,load,size:w*h*4*4/3,small,width,height})
   }
@@ -114,7 +114,8 @@ function makeViewport(host,scene,landscape,signal){
     const ratio=Math.min(window.devicePixelRatio||1,1.75)
     const w=Math.max(1,Math.floor(canvas.clientWidth*ratio)),h=Math.max(1,Math.floor(canvas.clientHeight*ratio))
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
-    const size=Math.min(h,w*(landscape?1:1.38))*zoom*1.58/radius
+    const fitWidth=Math.max(.00001,Math.hypot(extent[0],extent[2]))
+    const size=Math.min(h*1.58/radius,w*1.77/fitWidth)*zoom
     gl.uniform2f(loc.angle,yaw,pitch);gl.uniform2f(loc.pan,dx,dy);gl.uniform3fv(loc.center,center)
     gl.uniform3f(loc.scale,size/w,size/h,-.85/radius)
     gl.disable(gl.SCISSOR_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
