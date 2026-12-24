@@ -1,28 +1,12 @@
-// Files stay on the visitor's machine. The public page only reads selected folders.
+// The standalone viewer can also read the local collection on loopback.
 const Library=(()=>{
   const desktop=location.hostname==='127.0.0.1'&&location.protocol==='http:'
-  let root,lookup
-  const paths={original:['shared-assets','models','sources','original-catalog'],pack:['xenogears-main','build','packs','lahan-mesh-pilot']}
-  const handles={}
+  let lookup
   async function read(type,file,signal,preview=false){
-    if(!Object.hasOwn(paths,type)||!/^[\w/.-]+$/.test(file)||file.includes('..')||file.startsWith('/'))throw Error('Invalid library entry')
-    signal?.throwIfAborted()
-    if(desktop){
-      const res=await fetch('/'+type+'/'+file+(preview?'?preview':''),{cache:'no-store',signal})
-      if(!res.ok)throw Error('Missing file')
-      return res.arrayBuffer()
-    }
-    let folder=handles[type]||root
-    if(!folder)throw Error('No library')
-    if(!handles[type]){
-      for(const part of paths[type])folder=await folder.getDirectoryHandle(part)
-      handles[type]=folder
-    }
-    const parts=file.split('/'),name=parts.pop()
-    for(const p of parts)folder=await folder.getDirectoryHandle(p)
-    const handle=await folder.getFileHandle(name)
-    signal?.throwIfAborted()
-    return (await handle.getFile()).arrayBuffer()
+    if(!desktop||!['pack','original'].includes(type)||!/^[\w/.-]+$/.test(file)||file.includes('..')||file.startsWith('/'))throw Error('Invalid library entry')
+    const res=await fetch('/'+type+'/'+file+(preview?'?preview':''),{cache:'no-store',signal})
+    if(!res.ok)throw Error('Missing file')
+    return res.arrayBuffer()
   }
   async function index(){
     if(!lookup){
@@ -32,21 +16,7 @@ const Library=(()=>{
     }
     return lookup
   }
-  async function choose(){
-    const folder=await window.showDirectoryPicker({mode:'read'})
-    root=folder
-    lookup=null
-    delete handles.original
-    delete handles.pack
-    if(folder.name==='original-catalog')handles.original=folder
-    try{await index()}catch(e){root=null;throw e}
-  }
-  function prompt(){
-    return '<div class="connect"><span class="reticle" aria-hidden="true"></span><h2>Open your local collection</h2><p>This model uses the Project Animus files on your computer. They stay on your device.</p>'+
-      (window.showDirectoryPicker?'<button class="primary" id="choose">Choose Project Animus folder</button>':'<p>Open this page in desktop Edge or Chrome to choose your folder.</p>')+
-      '<p class="help">Select the project-animus folder or launch Open Animus.cmd from the website folder.</p><p role="alert" id="connection"></p></div>'
-  }
-  return {desktop,read,index,choose,prompt,get ready(){return desktop||!!root}}
+  return {desktop,read,index,ready:desktop}
 })()
 
 // Use a single active scene. Drop its resources and pending reads on navigation.
@@ -56,24 +26,17 @@ async function openScene(id,part,returnTo){
   const [family,index]=id.split(':'),field=family==='field',landscape=field||family==='world'||family==='battle-arena'
   const home=field||family==='world'?'areas':family==='battle-arena'?'combat':family==='battle-enemy'?'enemies':'gears'
   const name=item[1]
-  const variations=atlas.filter(([key,,n,hash])=>key!==id&&hash===item[3]&&home==='gears'&&/^(gear04|battle-gear|battling):/.test(key))
+  const variations=atlas.filter(([key,,n,hash])=>key!==id&&(Library.ready||hasPreview(key))&&hash===item[3]&&home==='gears'&&/^(gear04|battle-gear|battling):/.test(key))
   const label=key=>({'battle-gear':'Battle',gear04:'Story',battling:'Arena'})[key.split(':')[0]]||'View'
   const variantLinks=home==='gears'?[[id],...variations].sort(([a],[b])=>a.localeCompare(b)).map(([key])=>
     '<a class="'+(key===id?'active':'')+'" href="#scene-'+key+'">'+label(key)+'</a>').join(''):''
   const hatch=['gear04:0','battle-gear:2','gear04:7'].includes(id)
   page.innerHTML='<div class="sceneHead"><div><a class="back" href="#'+(returnTo||home)+'">‹ '+esc(labels[home])+'</a><h1>'+esc(name)+'</h1></div>'+
     '<div class="switches">'+variantLinks+(hatch?'<a href="#scene-'+(id==='gear04:7'?'battle-gear:2':'gear04:7')+'">'+(id==='gear04:7'?'Closed hatch':'Open hatch')+'</a>':'')+
-    (item[2]>1?'<select id="objects" aria-label="View individual model"><option value="">Full scene</option></select>':'')+'</div></div>'+
-    '<div id="viewport" class="viewport">'+(Library.ready?'<p class="loadText">Opening model…</p>':Library.prompt())+'</div>'
+    (Library.ready&&item[2]>1?'<select id="objects" aria-label="View individual model"><option value="">Full scene</option></select>':'')+'</div></div>'+
+    '<div id="viewport" class="viewport">'+(Library.ready?'<p class="loadText">Opening model…</p>':'')+'</div>'
   const host=$('#viewport')
-  if(!Library.ready){
-    const choose=$('#choose')
-    if(choose)choose.onclick=async()=>{
-      try{await Library.choose();if(host.isConnected)navigate()}
-      catch(e){if(e.name!=='AbortError'&&host.isConnected)$('#connection').textContent='Choose the project folder that contains shared-assets and xenogears-main.'}
-    }
-    return
-  }
+  if(!Library.ready)return showPlates(id,name,home)
   const controller=new AbortController(),signal=controller.signal
   let view
   unloadScene=()=>{controller.abort();view?.close()}

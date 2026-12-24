@@ -62,7 +62,7 @@ function detail(e){
   const canonical=character?'characters':e.kind==='Backlog'?'backlog':e.kind==='Change note'?'archive':e.kind==='Field'?'areas':topicKey(e.topic)
   const focus=e.kind==='Field'?'field:'+e.stats.Field:e.kind==='Model'?e.nativeKey:null
   const direct=focus?sceneHref(focus)+(e.kind==='Model'?'?part='+e.key:''):e.media?studyLink(e):null
-  const version=direct?`<a class="primary" href="${direct}">Open 3D view ↗</a>`:''
+  const version=direct&&(!focus||Library.ready||hasPreview(focus))?`<a class="primary" href="${direct}">${focus&&!Library.ready?'View scene':'Open 3D view'} ↗</a>`:''
   const body=e.body&&e.kind!=='Field'?`<p>${esc(e.body)}</p>`:''
   const guide=e.state==='Design'?'Planned change':e.state==='Reference'?'Original game':e.state
   const model=e.topic==='Gears'||e.topic==='Gear equipment'?atlas.find(([key,name])=>key.startsWith('battle-gear:')&&name.toLowerCase()===e.title.toLowerCase()):null
@@ -72,11 +72,12 @@ function detail(e){
   const local=areaRoutes[slug(e.area)]
   page.innerHTML=heading(esc(e.title),esc(e.kind))+`<article><a class="back" href="#${canonical}">‹ ${esc(labels[canonical]||e.topic)}</a>
     <small>${esc(guide)}${e.date?' · '+dateLabel(e):''}</small>
+    ${character?portrait(e.title):''}
     ${body}${version}
     ${properties(character?Object.fromEntries(Object.entries(e.stats).filter(([k])=>!['Character','ID'].includes(k))):e.key?{'Asset ID':e.key,...assetStats(e),'Scenes':e.scene.join(', ')||'No scene listed'}:e.stats)}
     ${moveTable(e.moves)}
-    ${model?`<a class="primary" href="${sceneHref(model[0])}">View ${esc(e.title)} in 3D ↗</a>`:''}
-    ${!direct&&local?`<div class="links"><a href="#${locationTarget(slug(e.area))}">Explore ${esc(e.area)} →</a></div>`:''}
+    ${model&&(hasPreview(model[0])||Library.ready)?`<a class="primary" href="${sceneHref(model[0])}">View ${esc(e.title)} ↗</a>`:''}
+    ${!direct&&local&&(Library.ready||hasPreview('field:'+local))?`<div class="links"><a href="#${locationTarget(slug(e.area))}">Explore ${esc(e.area)} →</a></div>`:''}
     ${e.kind==='Backlog'||e.state==='Reported'?'':e.title.includes('Weltall')&&!model?'<div class="links"><a href="#scene-battle-gear:2">View Weltall →</a></div>':''}</article>
     ${more.length?`<div class="subhead"><h2>${character?'Deathblows':e.id==='gear-loadouts'?'Starting loadouts':'Revised starting parts'}</h2></div>`+more.map(record).join(''):''}`
 }
@@ -118,7 +119,7 @@ async function navigate(){
     else if(model)mediaPage(key)
     else if(key==='roadmap')roadmap()
     else if(['inventory','archive','backlog','collection'].includes(key)||areas.has(key)||Object.hasOwn(topics,key))inventory(key,params)
-    else{selected='overview';overview()}
+    else{selected='overview';await loadData('atlas');if(version===navigation)overview()}
     for(const a of document.querySelectorAll('header a')){
       if(a.hash==='#'+selected)a.setAttribute('aria-current','page')
       else a.removeAttribute('aria-current')

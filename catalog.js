@@ -86,7 +86,7 @@ function loadData(name){
 }
 let coreReady=false,assetsReady=false
 async function prepare(key){
-  if(key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
+  if(!key||key==='overview'||key==='areas'||key==='gears'||key==='enemies'||key==='combat'||key.startsWith('scene-')||key.startsWith('area-'))await loadData('atlas')
   if(key.startsWith('scene-')||key==='areas'||key==='gears'||key==='models'||key==='notes')return
   if(!key||['overview','study','roadmap','latest-assets'].includes(key)||models.some(e=>e.media===key))return
   const assets=key==='inventory'||key==='resources'||key.startsWith('entry-asset-')||key.startsWith('build-')

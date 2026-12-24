@@ -10,14 +10,31 @@ function studyCards(ids){
     <div class="art"><img src="${cover(id)}" alt=""><b>3D</b></div>
     <div><small>Reconstruction</small><h3>${studyNames[id]}</h3><i>↗</i></div></a>`).join('')}</div>`
 }
+function featuredGears(){
+  const featured=['Weltall','Vierge','Brigandier']
+  return featured.map(name=>atlas.find(([id,n])=>id.startsWith('battle-gear:')&&n===name&&hasPreview(id))||
+    atlas.find(([id,n])=>id.startsWith('gear04:')&&n===name&&hasPreview(id)))
+    .filter(Boolean).map(([id,name])=>tile(id,name,'Gear')).join('')
+}
+const portraits=['Fei','Elly','Citan','Bart','Billy','Rico','Emeralda','Chu-Chu','Maria']
+function portrait(name){
+  const i=portraits.indexOf(name)
+  return i<0?'':`<span class="portrait" role="img" aria-label="${esc(name)}" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%"></span>`
+}
 function overview(){
   page.innerHTML=`<section class="hero">
-    <a class="landmark" href="#tower" aria-label="Explore Dazil Tower"><i class="spire"></i><span>Dazil Tower ↗</span></a>
+    <a class="flagship" href="#scene-battle-gear:2" aria-label="View Weltall"><img src="${artURL('battle-gear:2','a0')}" alt="Weltall"><span>Weltall ↗</span></a>
     <small>Xenogears &nbsp; / &nbsp; A fan project</small><h1>Project<br><em>Animus</em></h1>
-    <p>From the timber houses of Lahan to the sands of Dazil, explore a world being rebuilt by hand.</p>
-    <a class="primary" href="#${Library.ready?'scene-field:15':'tower'}">${Library.ready?'Explore Mountain Path':'Explore Dazil in 3D'} <b>↗</b></a>
-    <a class="inlineLink" href="#${Library.ready?'scene-battle-gear:2':'areas'}">${Library.ready?'View Weltall':'Explore areas'} →</a>
+    <p>Follow the path out of Lahan and see the Gears, places and people of Xenogears taking shape.</p>
+    <a class="primary" href="#scene-battle-gear:2">View Weltall <b>↗</b></a>
+    <a class="inlineLink" href="#scene-field:15">Mountain Path →</a>
   </section>
+  <div class="subhead"><h2>Explore the world</h2><a href="#areas">All areas →</a></div>
+  <div class="studies">${[['field:1','Lahan Village'],['field:15','Mountain Path'],['field:17','Citan’s House']].filter(([id])=>hasPreview(id)).map(([id,name])=>tile(id,name,'Area')).join('')}</div>
+  <div class="subhead"><h2>Gears</h2><a href="#gears">All Gears →</a></div>
+  <div class="studies">${featuredGears()}</div>
+  <div class="subhead"><h2>Meet the party</h2><a href="#characters">Characters →</a></div>
+  <a class="lineup" href="#characters">${portraits.map(portrait).join('')}</a>
   <div class="subhead"><h2>Inside the project</h2></div>
   <div class="collection">${[['areas','Areas'],['gears','Gears'],['characters','Characters'],['combat','Combat'],['items','Items'],['enemies','Enemies'],['story','Story'],['roadmap','Roadmap'],['archive','Journal']].map(([key,v])=>`<a href="#${key}">${v}<i>↗</i></a>`).join('')}</div>`
 }
@@ -40,34 +57,44 @@ function sceneIndex(key,params){
   const byName=new Map()
   for(const [,name] of scenes)byName.set(name,(byName.get(name)||0)+1)
   const order=key==='areas'?['field:1','field:15','field:17','field:21','field:22','field:29']:key==='gears'?['battle-gear:2','gear04:7','battle-gear:6','battle-gear:16','gear04:8','gear04:9']:[]
-  const priority=e=>order.includes(e[0])?order.indexOf(e[0]):/^(Battle Gear|Gear |Opponent|Arena fighter|Area |Battlefield) *\d/.test(e[1])?20:10
+  const priority=e=>!Library.ready&&!hasPreview(e[0])?50:order.includes(e[0])?order.indexOf(e[0]):plates[e[0]]?.[1]?8:/^(Battle Gear|Gear |Opponent|Arena fighter|Area |Battlefield) *\d/.test(e[1])?20:10
   scenes.sort((a,b)=>priority(a)-priority(b)||(key==='areas'?parseInt(a[0].split(':')[1])-parseInt(b[0].split(':')[1]):compareNames(a,b)))
   box.innerHTML=`<div class="browse"><input type="search" id="sceneSearch" placeholder="Find ${key==='areas'?'a place':key==='gears'?'a Gear':key==='enemies'?'an enemy':'a battlefield'}" aria-label="Search models">
     ${types.length>1?`<select aria-label="Collection" id="collection"><option value="">All</option>${types.map(([t,l])=>`<option value="${t}">${l}</option>`).join('')}</select>`:''}
+    ${Library.ready?'':'<select id="availability" aria-label="Show previews"><option value="">With a preview</option><option value="paint">In colour</option><option value="shape">Shape studies</option><option value="all">All, including unfinished</option></select>'}
     <span id="matches"></span></div><div id="sceneResults"></div>`
   const search=$('#sceneSearch'),filter=$('#collection')
+  const availability=Library.ready?null:$('#availability')
+  if(availability)availability.value=params.get('view')||''
   search.value=params.get('q')||''
   if(filter)filter.value=params.get('set')||''
   function show(n=1){
     const q=normalize(search.value).trim(),group=filter?.value
-    const rows=scenes.filter(([id,title])=>(!group||id.startsWith(group+':'))&&normalize(title+' '+id).includes(q))
-    const limit=30,max=Math.ceil(rows.length/limit),num=Math.max(1,Math.min(max,parseInt(n)||1))
+    const view=availability?.value
+    const showView=id=>Library.ready||view==='all'||hasPreview(id)&&(!view||(view==='paint')===!!plates[id][1])
+    const rows=scenes.filter(([id,title])=>showView(id)&&(!group||id.startsWith(group+':'))&&normalize(title+' '+id).includes(q))
+    const limit=18,max=Math.ceil(rows.length/limit),num=Math.max(1,Math.min(max,parseInt(n)||1))
     const link=page=>{
       const query=new URLSearchParams()
       if(q)query.set('q',search.value)
+      if(view)query.set('view',view)
       if(group)query.set('set',group)
       if(page>1)query.set('page',page)
       return '#'+key+(query.size?'?'+query:'')
     }
     const pager=max>1?`<div class="pager">${num>1?`<a href="${link(num-1)}">← Prev</a>`:''} ${num} / ${max} ${num<max?`<a href="${link(num+1)}">Next →</a>`:''}</div>`:''
     $('#matches').textContent=pretty(rows.length)+(key==='areas'?' places':' views')
-    $('#sceneResults').innerHTML=pager+`<div class="collection">${rows.slice((num-1)*limit,num*limit).map(([id,name])=>{
+    $('#sceneResults').innerHTML=pager+`<div class="studies catalogue">${rows.slice((num-1)*limit,num*limit).map(([id,name])=>{
       const [type,index,variant]=id.split(':')
       const extra=byName.get(name)>1?' · '+index+(variant?'–'+variant:''):''
-      return `<a href="${sceneHref(id)}"><span><small>${types.find(t=>t[0]===type)[1]}${extra}</small>${esc(name)}</span><i>↗</i></a>`
+      const group=types.find(t=>t[0]===type)[1]+extra
+      if(hasPreview(id))return tile(id,name,group)
+      const body=`<div><small>${esc(group)}</small><h3>${esc(name)}</h3><small>${Library.ready?'Open model →':'Awaiting a preview'}</small></div>`
+      return Library.ready?`<a class="noArt" href="${sceneHref(id)}">${body}</a>`:`<div class="noArt">${body}</div>`
     }).join('')||'<p>No matches. Try a shorter name.</p>'}</div>`+pager
     if(location.hash!==link(num))history.replaceState(null,'',link(num))
   }
+  if(availability)availability.onchange=()=>show()
   search.oninput=()=>show()
   if(filter)filter.onchange=()=>show()
   show(params.get('page'))
@@ -77,11 +104,10 @@ function jumpCards(items){
 }
 function exhibition(key,params){
   const title=labels[key]
-  const local=Library.ready
-  const notice=local?'':`<div class="localTip">These 3D views use your local Project Animus files. <a href="#models">Browse the public 3D gallery →</a></div>`
+
   page.innerHTML=heading(title,key==='gears'?'Model gallery':'Project Animus')
   if(key==='models'){
-    page.innerHTML+=studyCards(displayOrder)
+    page.innerHTML+=jumpCards([['gears','Gears'],['areas','Areas'],['enemies','Enemies'],['combat','Battlefields']])+'<div class="subhead"><h2>Free orbit</h2></div>'+studyCards(displayOrder)
     return
   }
   if(key==='notes'){
@@ -98,7 +124,9 @@ function exhibition(key,params){
   }
   if(key==='characters'){
     const party=catalog.filter(e=>e.kind==='Character stats')
-    page.innerHTML+=jumpCards(party.map(e=>['entry-'+e.id,e.title,catalog.filter(d=>d.kind==='Deathblow'&&d.stats?.Character===e.title).map(d=>d.title).slice(0,2).join(' · ')]))+`<div class="subhead"><h2>Equipment</h2></div>`+
+    const faces=party.filter(e=>portraits.includes(e.title)),other=party.filter(e=>!portraits.includes(e.title))
+    page.innerHTML+='<div class="party">'+faces.map(e=>`<a href="${linkTo(e)}">${portrait(e.title)}<strong>${esc(e.title)} <i>↗</i></strong></a>`).join('')+'</div>'+
+      jumpCards(other.map(e=>['entry-'+e.id,e.title]))+`<div class="subhead"><h2>Equipment</h2></div>`+
       jumpCards([['character-equipment','Weapons & armour'],['collection?topic=Characters&kind=Backlog','Character art in progress']])
     return
   }
@@ -108,6 +136,6 @@ function exhibition(key,params){
   }
   if(key==='combat')page.innerHTML+=jumpCards(['Command','Deathblow','Gear move','Gear special','Condition','Buff','Battle terrain'].map(k=>['collection?topic=Combat&kind='+encodeURIComponent(k),k==='Battle terrain'?k:k+'s']))+'<div class="subhead"><h2>Battlefields</h2></div>'
   if(key==='enemies')page.innerHTML+=jumpCards([['collection?topic=Enemies&kind=Enemy','Enemy guide','Moves, locations & drops'],['collection?topic=Enemies&kind=Boss','Bosses']])+'<div class="subhead"><h2>3D models</h2></div>'
-  page.innerHTML+=notice+'<div id="sceneList"></div>'
+  page.innerHTML+='<div id="sceneList"></div>'
   sceneIndex(key,params)
 }
